@@ -38,7 +38,7 @@ Auf claude.ai bleibt der Knopf „Marktwert mit Claude ermitteln“ als Zusatz e
 Die GitHub-Version (`STANDALONE === true`) zeigt **kein Claude**: keine Claude-Knöpfe, keine
 Claude-Hinweise. Dort gilt:
 - Der Preis je m² kommt **automatisch aus den eigenen Verkäufen** (`vdbMatch()`: gleiche Objektart,
-  Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre`, gleiche PLZ – ohne Treffer automatisch die
+  Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre`, gleiche PLZ bzw. gleicher Ort – ohne Treffer automatisch die
   Umgebung), zeitlich angepasst mit `vdb_idx` % pro Jahr. Oder der Makler trägt den Preis je m² selbst ein.
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
 - PDF per Blob-Download (`savePdf()`).
@@ -55,9 +55,14 @@ Claude-Hinweise. Dort gilt:
 - Import unter „Eigene Verkäufe“: Excel (.xlsx, eigener Leser `readXlsx()` ohne Bibliothek),
   CSV (`readCsv()`, Trennzeichen ; , oder Tab) oder Export-Datei (.json). Spalten werden über die
   Überschrift erkannt (`VCOL`), Objektart/Datum/Zustand über `vArt()`, `vDate()`, `vZust()`.
-  Ungültige Zeilen werden mit Grund gemeldet, doppelte übersprungen.
+  Ungültige Zeilen werden mit Grund gemeldet (gruppiert mit Zeilennummern), doppelte übersprungen.
+- Auch die Vertragsliste des Maklers (Titelzeilen, „OBJEKT Straße, PLZ, Ort“, Namen, Provisionen) wird gelesen:
+  Namen/Provisionen werden ignoriert, Vermietungen, Erbpacht, Grundstücke, Garagen und Bewertungen werden
+  nur gezählt (`VNO`), Summen- und Zusatzzeilen still übersprungen. Fehlt das Datum, zählt die nächste Datumsspalte.
+  Ohne Spalte „Wohnfläche“ bricht der Import mit klarer Meldung ab (ohne Fläche kein Preis je m²).
+- Fehlt die PLZ, wird der Ort verglichen (`ortOf()`, Kürzel wie RV, WGT, FN werden ausgeschrieben).
 - Format der Export-/Importdatei (.json): Array mit Objekten
-  `{adr, plz, art, wfl, kp, dat: "JJJJ-MM", bj, zustand, notiz}`; `art` ist einer der Schlüssel aus `MEN`
+  `{adr, plz, ort, art, wfl, kp, dat: "JJJJ-MM", bj, zustand, notiz}`; `art` ist einer der Schlüssel aus `MEN`
   (etw, efh, zfh, bung, rh, rmh, mfh, wgh, gew), `kp` ohne Stellplatz.
 
 ## PDF-Bericht
