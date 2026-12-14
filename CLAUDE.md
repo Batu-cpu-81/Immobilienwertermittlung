@@ -73,6 +73,15 @@ Claude-Hinweise. Dort gilt:
   `{adr, plz, ort, art, wfl, kp, dat: "JJJJ-MM", bj, zustand, notiz}`; `art` ist einer der Schlüssel aus `MEN`
   (etw, efh, zfh, bung, rh, rmh, mfh, wgh, gew), `kp` ohne Stellplatz.
 
+## Genauigkeit
+
+- **Treffsicherheit:** Jeder Verkauf kann `est` haben (Einschätzung der App damals, Feld „Unsere Einschätzung damals“,
+  beim Import Spalte „Einschätzung“). `computeKal()` bildet den Median von Kaufpreis/Einschätzung − 1, je Objektart
+  (ab 3 Verkäufen) sonst über alle (ab 3), begrenzt auf ±15 %. `calc()` multipliziert den Marktwert damit (`mwRoh` = vorher),
+  abschaltbar über `kal_on`. „Aktuelles Objekt übernehmen“ trägt `mwRoh` als Einschätzung ein (ohne Korrektur, sonst Rückkopplung).
+- **Claude auf claude.ai:** `runKi()` fragt 3-mal parallel, nimmt den mittleren Durchlauf (Median nach €/m²) und speichert
+  die Spanne in `ki_txt.laeufe`; über 8 % Abweichung erscheint ein Warnhinweis.
+
 ## PDF-Bericht
 
 - Wird mit eigenem JS erzeugt (`buildPdf()`, Inhalt aus `reportModel()`), ohne Bibliothek.

@@ -525,9 +525,14 @@ aside .card{padding:18px}
         <label>Verkauft im<input id="vd_dat" type="month"></label>
         <label>Baujahr<input id="vd_bj" inputmode="numeric"></label>
         <label>Zustand<select id="vd_zu"><option>neuwertig</option><option>gut</option><option selected>normal</option><option>renovierungsbedürftig</option><option>sanierungsbedürftig</option></select></label>
+        <label>Unsere Einschätzung damals <small>(für Treffsicherheit)</small><div class="unit"><input id="vd_est" inputmode="decimal"><span>€</span></div></label>
         <label>Notiz<input id="vd_not" placeholder="z. B. Garage, großer Garten"></label>
       </div>
       <div class="actions"><button class="btn pri" id="vd_add">+ Verkauf speichern</button><button class="btn" id="vd_fromobj">Aktuelles Objekt übernehmen</button></div>
+      <h3>Treffsicherheit</h3>
+      <p class="hint">Vergleicht die Einschätzung mit dem tatsächlich erzielten Kaufpreis. Ab 3 Verkäufen mit beiden Werten korrigiert das Tool den Marktwert automatisch um die typische Abweichung, je Objektart, sobald es dort genug Daten gibt (höchstens ±15 %).</p>
+      <div id="kalbox" class="calc"></div>
+      <div class="grid" style="margin-top:10px"><label>Korrektur anwenden<select data-k="kal_on" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label></div>
       <h3>So sucht die App passende Verkäufe</h3>
       <div class="grid">
         <label>Preisentwicklung pro Jahr <small>(leer = automatisch)</small><div class="unit"><input data-k="vdb_idx" inputmode="decimal" placeholder="automatisch"><span>%</span></div></label>
@@ -537,7 +542,7 @@ aside .card{padding:18px}
       </div>
       <p class="hint" id="vdbtrend" style="margin-top:8px"></p>
       <div class="actions" style="display:none"><button class="btn pri" id="vd_use">Passende übernehmen</button></div>
-      <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th class="num">Abw.</th><th></th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
 </section>
@@ -583,13 +588,14 @@ aside .card{padding:18px}
 (function(){
 const STORE='immo_wertermittlung_v1';
 const STANDALONE=!(window.claude&&window.claude.use);
+var KAL=null;
 const DEF={
   q_art:'etw', q_brw_quelle:'ki', g_auto:'1', q_mod:'keine', q_zustand:'normal', q_aus:'3', q_lage:'mittel', m_lz:'2,5', m_swf:'1,0', q_gr_pct:'30', q_geschoss:'kg_eg', q_dach:'aus',
   objektart:'etw', zustand:'normal', gnd:'80', stichtag:new Date().toISOString().slice(0,10),
   vglmeth:'mean',
   e_vw:'359', e_vg:'3', e_ih:'14', e_ihs:'106', e_maw:'2', e_mag:'4', e_lz:'3',
   s_nhk:'', s_idx:'1,89', s_reg:'1,0', s_aa:'4', s_swf:'1,0',
-  g_v:'85', g_e:'15', g_s:'0', vglab:'10', vdb_idx:'', vdb_fl:'30', vdb_jahre:'3', vdb_v:'3', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
+  g_v:'85', g_e:'15', g_s:'0', vglab:'10', kal_on:'1', vdb_idx:'', vdb_fl:'30', vdb_jahre:'3', vdb_v:'3', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
 };
 const STDW={etw:[85,15,0],efh:[70,0,30],zfh:[70,10,20],bung:[70,0,30],rh:[75,0,25],rmh:[75,0,25],mfh:[40,60,0],wgh:[25,75,0],gew:[20,80,0]};
 const GND={etw:80,efh:80,zfh:80,bung:80,rh:80,rmh:80,mfh:80,wgh:70,gew:50};
@@ -885,6 +891,8 @@ function calc(){
   const wsum=use.reduce((a,w)=>a+w[2],0);
   let mw=NaN;
   if(wsum>0) mw=use.reduce((a,w)=>a+w[1]*w[2],0)/wsum;
+  const mwRoh=mw;let kal=null;
+  if(isFinite(mw)&&S.kal_on!=='0'&&KAL){kal=KAL.byArt[art]||KAL.all;if(kal&&kal.f)mw=mw*(1+kal.f);else kal=null;}
   const rd=num(S.rund)||1000;
   const mwr=isFinite(mw)?Math.round(mw/rd)*rd:NaN;
   const sp=num(S.spanne)/100, vh=num(S.vhs)/100;
@@ -896,8 +904,8 @@ function calc(){
   let erst=null;
   if(num(S.q_erstpreis)>0&&isFinite(mwr)){erst={p:num(S.q_erstpreis),j:S.q_erstjahr,d:(mwr-num(S.q_erstpreis))/num(S.q_erstpreis)};}
   const ce=$('#c-erst'); if(ce) ce.innerHTML=erst?row('Marktwert gegenüber Kaufpreis'+(erst.j?' '+esc(erst.j):''),(erst.d>0?'+':'')+fP(erst.d,1),'tot')+row(fE(erst.p)+' → '+fE(mwr),'','sub'):'';
-  Object.assign(R,{mw,mwr,lo,hi,ang,ws,use,wsum,wfl,S,art,autoTxt,plaus,erst});
-  $('#c-erg').innerHTML=row('Vergleichswert',fE(mw))+row('Marktwert gerundet',fE(mwr),'tot')+
+  Object.assign(R,{mw,mwr,mwRoh,kal,lo,hi,ang,ws,use,wsum,wfl,S,art,autoTxt,plaus,erst});
+  $('#c-erg').innerHTML=row('Vergleichswert',fE(mwRoh))+(kal?row('Marktkorrektur aus '+kal.n+' eigenen Verkäufen'+(kal.art?'':' (alle Objektarten)'),(kal.f>0?'+':'')+fP(kal.f,1)):'')+row('Marktwert gerundet',fE(mwr),'tot')+
     (isFinite(mwr)?row('Wertspanne ± '+fN(sp*100,1)+' %',fE(lo)+' – '+fE(hi),'sub')+row('Angebotspreis inkl. '+fN(vh*100,1)+' % Verhandlungsspielraum',fE(ang),'sub'):'');
 
   // Ergebnis direkt in Schritt 4
@@ -909,6 +917,7 @@ function calc(){
         (num(S.vglbog)?row('Besondere Merkmale',fE(num(S.vglbog))):'')+
         (grd&&grd.adj?row((grd.adj>0?'+ Grundstück größer':'− Grundstück kleiner')+' als üblich',fE(grd.adj)):'')+
         (stau>0?row('− Offener Sanierungsbedarf',fE(-stau)):'')+
+        (kal?row('Marktkorrektur aus '+kal.n+' eigenen Verkäufen',(kal.f>0?'+':'')+fP(kal.f,1)):'')+
         row('Marktwert (gerundet)',fE(mwr),'tot')+
         row('Wertspanne',fE(lo)+' – '+fE(hi),'sub')+row('Empfohlener Angebotspreis',fE(ang),'sub')+'</div>';
       if(R.vdbAuto){const H=auto.hits.slice().sort((a,b)=>a.r._mon-b.r._mon);
@@ -924,7 +933,7 @@ function calc(){
   // Sidebar
   $('#s-mw').textContent=isFinite(mwr)?fE(mwr):'–';{const mm=$('#mini-mw');if(mm)mm.textContent=$('#s-mw').textContent;}if(typeof stepMarks==='function')stepMarks();
   $('#s-span').textContent=isFinite(mwr)?'Spanne '+fE(lo)+' – '+fE(hi):'Werte eintragen, um zu starten';
-  $('#s-meth').innerHTML=isFinite(vf)&&isFinite(vw)?`<div style="font-size:13px;color:var(--muted)">Vergleichswertverfahren · ${fE(vf)}/m² <em>(${esc(vsrc)})</em></div>`:'';
+  $('#s-meth').innerHTML=(isFinite(vf)&&isFinite(vw)?`<div style="font-size:13px;color:var(--muted)">Vergleichswertverfahren · ${fE(vf)}/m² <em>(${esc(vsrc)})</em></div>`:'')+(kal?`<div style="font-size:13px;color:var(--muted)">inkl. Marktkorrektur ${kal.f>0?'+':''}${fP(kal.f,1)} aus ${kal.n} eigenen Verkäufen</div>`:'');
   const kp=[];
   if(isFinite(mwr)&&wfl>0) kp.push([fE(mwr/wfl)+'/m²','Wert je m²']);
   if(isFinite(bw)&&bw>0&&isFinite(mwr)) kp.push([fP(bw/mwr,0),'Bodenwertanteil']);
@@ -1150,6 +1159,7 @@ function renderKi(){
   if(!d){box.innerHTML='';return;}
   box.innerHTML=`<div class="warnbox" style="border-left-color:var(--accent)"><b>Einschätzung von Claude</b> <span class="pill">Sicherheit: ${esc(d.sicherheit||'–')}</span><br>
   ${d.marktpreis_von&&d.marktpreis_bis?'Marktpreisspanne: '+fN(d.marktpreis_von)+' – '+fN(d.marktpreis_bis)+' €/m²<br>':''}
+  ${d.laeufe&&d.laeufe.n>1?'Abgesichert über '+d.laeufe.n+' Durchläufe: '+fN(d.laeufe.min)+' – '+fN(d.laeufe.max)+' €/m², der mittlere Wert wird verwendet.'+(d.laeufe.spread>0.08?' <b style="color:var(--warn)">Die Durchläufe weichen stark voneinander ab ('+fP(d.laeufe.spread,0)+') – Angaben prüfen oder eigene Verkäufe als Vergleich nutzen.</b>':'')+'<br>':''}
   ${esc(d.begruendung||'')}
   ${Array.isArray(d.hinweise)&&d.hinweise.length?'<ul style="margin:6px 0 0;padding-left:18px">'+d.hinweise.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
   <div style="margin-top:6px;color:var(--muted);font-size:12px">KI-Schätzung aus allgemeiner Marktkenntnis, keine Live-Daten und keine echten Inserate. Vor Verwendung gegenüber Eigentümern prüfen.</div></div>`;
@@ -1157,7 +1167,7 @@ function renderKi(){
 async function runKi(){
   const q=getK;
   if(!q('q_adresse')||!num(q('q_wfl'))){toast('Bitte mindestens Adresse und Fläche eintragen');return;}
-  const bs=$$('.kib'),lab=bs.map(b=>b.textContent);bs.forEach(b=>{b.disabled=true;b.textContent=sampleFn?'Claude erstellt den Vergleich …':'Warte auf Antwort von Claude …';});
+  const bs=$$('.kib'),lab=bs.map(b=>b.textContent);bs.forEach(b=>{b.disabled=true;b.textContent=sampleFn?'Claude erstellt den Vergleich (3 Durchläufe) …':'Warte auf Antwort von Claude …';});
   const art=q('q_art');
   const prompt=`Du bist ein erfahrener Immobiliensachverständiger in Deutschland. Schätze für eine Markteinschätzung durch einen Makler realistische Marktdaten für folgendes Objekt. Heute ist der ${new Date().toLocaleDateString('de-DE')}; Bewertungsstichtag ist der ${q('stichtag')?new Date(q('stichtag')).toLocaleDateString('de-DE'):new Date().toLocaleDateString('de-DE')}. Das ist das aktuelle Datum, kein zukünftiges – gib dazu keinen Hinweis.
 
@@ -1196,14 +1206,21 @@ ${HAUS.includes(art)?'- Grundstück: Das Referenzobjekt hat ein ortsübliches Gr
 - Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:
 {"vergleich":{"referenz":"kurze Beschreibung des Referenzobjekts","basis_qm":Zahl,"anpassungen":[{"merkmal":"…","bewertungsobjekt":"…","referenz":"…","prozent":Zahl}]},"marktpreis_von":Zahl,"marktpreis_bis":Zahl,"bodenrichtwert":Zahl,"stellplatz_wert":Zahl,"sicherheit":"niedrig|mittel|hoch","begruendung":"2-4 Sätze auf Deutsch","hinweise":["kurze Prüfhinweise auf Deutsch"]}`;
   try{
-    const r=sampleFn?await sampleFn(prompt,{modelTier:'complex'}):{text:await askPaste(prompt)};
-    const t=r.text||'';const m=t.match(/\{[\s\S]*\}/);if(!m)throw {message:'Keine verwertbare Antwort'};
-    const d=JSON.parse(m[0]);
+    let texts;
+    if(sampleFn){const rs=await Promise.allSettled([0,1,2].map(()=>sampleFn(prompt,{modelTier:'complex'})));
+      texts=rs.filter(x=>x.status==='fulfilled').map(x=>(x.value&&x.value.text)||'');if(!texts.length)throw rs[0].reason;}
+    else texts=[await askPaste(prompt)];
+    const runs=texts.map(t=>{try{const m=t.match(/\{[\s\S]*\}/);const d=JSON.parse(m[0]);const v=d.vergleich;let aq=NaN;
+      if(v&&+v.basis_qm>0){aq=+v.basis_qm;(v.anpassungen||[]).forEach(a=>{aq*=1+(+a.prozent||0)/100;});}return isFinite(aq)&&aq>0?{d,aq}:null;}catch(e){return null;}}).filter(Boolean);
+    if(!runs.length)throw {message:'Keine verwertbare Antwort'};
+    runs.sort((a,b)=>a.aq-b.aq);const mid=runs[Math.floor((runs.length-1)/2)];
+    const d=mid.d;let aq=mid.aq;
+    const med=k=>{const a=runs.map(r=>+r.d[k]).filter(x=>x>0).sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)/2)]:d[k];};
+    d.bodenrichtwert=med('bodenrichtwert');d.stellplatz_wert=med('stellplatz_wert');
+    const laeufe={n:runs.length,min:runs[0].aq,max:runs[runs.length-1].aq,spread:runs.length>1?(runs[runs.length-1].aq-runs[0].aq)/mid.aq:0};
     const put=(k,v,dec)=>{if(isFinite(+v)&&+v>0)setK(k,fN(+v,dec));};
-    let aq=NaN;const v=d.vergleich;
-    if(v&&+v.basis_qm>0){aq=+v.basis_qm;(v.anpassungen||[]).forEach(a=>{aq*=1+(+a.prozent||0)/100;});}
     if(isFinite(aq))setK('m_qm',fN(Math.round(aq/10)*10));if(q('q_brw_quelle')==='ki')put('m_brw',d.bodenrichtwert);put('m_miete',d.miete_qm,2);put('m_lz',d.liegenschaftszins,2);if(isFinite(+d.sachwertfaktor)&&+d.sachwertfaktor>0){put('m_swf',d.sachwertfaktor,2);setK('m_swf_man','1');}put('m_stpw',d.stellplatz_wert);put('m_stpm',d.stellplatz_miete);
-    setK('ki_txt',JSON.stringify({vergleich:d.vergleich,sicherheit:d.sicherheit,begruendung:d.begruendung,hinweise:d.hinweise,marktpreis_von:d.marktpreis_von,marktpreis_bis:d.marktpreis_bis}));
+    setK('ki_txt',JSON.stringify({vergleich:d.vergleich,laeufe,sicherheit:d.sicherheit,begruendung:d.begruendung,hinweise:d.hinweise,marktpreis_von:d.marktpreis_von,marktpreis_bis:d.marktpreis_bis}));
     sync('m_qm');calc();renderKi();toast('Vergleich & Marktdaten erstellt');
   }catch(e){
     if(e&&e.code==='abort'){}
@@ -1268,8 +1285,21 @@ function ortOf(a){const s=String(a||'').replace(/\s+/g,' ').trim();let o='',m=s.
 const ortName=o=>String(o||'').replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
 function vdbRender(){const tb=$('#vdb tbody');if(!tb)return;
   tb.innerHTML=vdbRows.length?vdbRows.map(d=>{const r=d.data();const q=num(r.kp)/num(r.wfl);
-    return `<tr><td>${esc(r.adr)}${r.notiz?'<br><small style="color:var(--muted)">'+esc(r.notiz)+'</small>':''}</td><td>${esc(MEN[r.art]||r.art)}</td><td class="num">${fN(num(r.wfl),0)}</td><td class="num">${fE(num(r.kp))}</td><td class="num">${isFinite(q)?fN(q):'–'}</td><td>${esc(r.dat?r.dat.split('-').reverse().join('/'):'')}</td><td>${esc(r.bj||'')}</td><td><button class="btn x" data-vdel="${esc(d.id)}" title="löschen">✕</button></td></tr>`;}).join('')
-    :'<tr><td colspan="8" class="hint">Noch keine Verkäufe gespeichert.</td></tr>';}
+    return `<tr><td>${esc(r.adr)}${r.notiz?'<br><small style="color:var(--muted)">'+esc(r.notiz)+'</small>':''}</td><td>${esc(MEN[r.art]||r.art)}</td><td class="num">${fN(num(r.wfl),0)}</td><td class="num">${fE(num(r.kp))}</td><td class="num">${isFinite(q)?fN(q):'–'}</td><td>${esc(r.dat?r.dat.split('-').reverse().join('/'):'')}</td><td>${esc(r.bj||'')}</td><td class="num">${num(r.est)>0&&num(r.kp)>0?((r.kp/r.est-1)>0?'+':'')+fP(r.kp/r.est-1,1):''}</td><td><button class="btn x" data-vdel="${esc(d.id)}" title="löschen">✕</button></td></tr>`;}).join('')
+    :'<tr><td colspan="9" class="hint">Noch keine Verkäufe gespeichert.</td></tr>';
+  KAL=computeKal(vdbRows.map(d=>d.data()));renderKal();calc();}
+function computeKal(rows){const pr=rows.filter(r=>num(r.est)>0&&num(r.kp)>0).map(r=>({art:r.art,d:r.kp/r.est-1}));
+  const st=a=>{if(a.length<3)return null;const x=a.map(p=>p.d).sort((u,v)=>u-v);const m=x.length%2?x[(x.length-1)/2]:(x[x.length/2-1]+x[x.length/2])/2;
+    const mad=x.map(v=>Math.abs(v-m)).sort((u,v)=>u-v)[Math.floor((x.length-1)/2)];return {f:Math.max(-0.15,Math.min(0.15,m)),raw:m,n:x.length,mad};};
+  const byArt={};[...new Set(pr.map(p=>p.art))].forEach(a=>{const k=st(pr.filter(p=>p.art===a));if(k){k.art=a;byArt[a]=k;}});
+  const all=st(pr);return {all,byArt,n:pr.length};}
+function renderKal(){const b=$('#kalbox');if(!b)return;const K=KAL;
+  if(!K||!K.n){b.innerHTML=row('Noch keine Verkäufe mit Einschätzung','','sub');return;}
+  let h=row('Verkäufe mit Einschätzung',String(K.n));
+  if(!K.all){b.innerHTML=h+row('Ab 3 Verkäufen wird eine Korrektur berechnet','','sub');return;}
+  h+=row('Kaufpreis gegenüber Einschätzung (alle)',(K.all.raw>0?'+':'')+fP(K.all.raw,1)+' · Streuung ±'+fP(K.all.mad,1),'tot');
+  Object.values(K.byArt).forEach(k=>{h+=row(esc(MEN[k.art]||k.art)+' ('+k.n+')',(k.raw>0?'+':'')+fP(k.raw,1)+' · ±'+fP(k.mad,1));});
+  b.innerHTML=h;}
 (async()=>{let t=null;try{if(window.claude&&claude.use){vdb=await claude.use('db');}}catch(e){vdb=null;}
   const st=$('#vdbstate');
   if(!vdb){vdb=localDb();vdbLocal=true;}
@@ -1319,7 +1349,7 @@ function readCsv(buf){let s=new TextDecoder('utf-8').decode(buf);if(s.includes('
   row.push(f);rows.push(row);return rows;}
 // Spalten an der Überschrift erkennen (Reihenfolge wichtig: „Verkaufspreis“ ist ein Preis, „Baujahr“ kein Verkaufsjahr)
 // „OBJEKT Straße, PLZ, Ort“ ist die ganze Adresse in einer Spalte, keine reine Straße.
-const VCOL=[['kp',/kaufpreis|verkaufspreis|^preis|^kp\b/],['bj',/baujahr|^bj\b/],['datj',/jahr$/],['art',/objektart|immobilienart|objekttyp|^art\b|^typ\b/],
+const VCOL=[['est',/einsch(ä|ae)tz|sch(ä|ae)tzwert/],['kp',/kaufpreis|verkaufspreis|^preis|^kp\b/],['bj',/baujahr|^bj\b/],['datj',/jahr$/],['art',/objektart|immobilienart|objekttyp|^art\b|^typ\b/],
   ['adr',/adresse|anschrift|^objekt$|bezeichnung|stra(ss|ß)e.*\b(plz|ort)\b/],['strasse',/stra(ss|ß)e|^str\b/],['plz',/^plz|postleitzahl/],['ort',/^ort\b|^stadt|gemeinde/],
   ['wfl',/wohnfl|^fl(ä|ae)che|^wfl|^m²|^qm\b/],['dat',/verkauf|datum|monat|beurkund|notar/],['zustand',/zustand/],['notiz',/notiz|bemerk|anmerk|hinweis|kommentar/]];
 const vTxt=v=>v&&typeof v==='object'?(isFinite(v.n)?String(v.n):''):String(v??'').trim();
@@ -1392,7 +1422,7 @@ async function vdbReadFile(f){
     adr=adr?(pz&&!adr.includes(pz)?adr+', '+po:adr):[str,po].filter(Boolean).join(', ');
     const bj=vNum(cell(r,'bj'));
     const notiz=[vTxt(cell(r,'notiz')),nurJahr?'Verkaufsmonat unbekannt':''].filter(Boolean).join(' · ');
-    recs.push({adr,plz:pz,ort:ortOf(adr),art,wfl:Math.round(wfl*10)/10,kp:Math.round(kp),dat,bj:bj>1000?String(Math.round(bj)):'',zustand:vZust(cell(r,'zustand')),notiz});}
+    recs.push({adr,plz:pz,ort:ortOf(adr),art,wfl:Math.round(wfl*10)/10,kp:Math.round(kp),dat,bj:bj>1000?String(Math.round(bj)):'',zustand:vZust(cell(r,'zustand')),notiz,est:vNum(cell(r,'est'))>0?Math.round(vNum(cell(r,'est'))):null});}
   return {recs,skip,no};}
 // Zeilennummern kurz: 3, 5, 7–9
 function zeilen(zs){const o=[];for(let i=0;i<zs.length;){let j=i;while(j+1<zs.length&&zs[j+1]===zs[j]+1)j++;o.push(j>i?zs[i]+'–'+zs[j]:String(zs[i]));i=j+1;}
@@ -1411,12 +1441,12 @@ $('#vd_imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   catch(err){out.innerHTML='<b style="color:var(--warn)">Import nicht möglich:</b> '+esc(err&&err.msg||'Die Datei konnte nicht gelesen werden.');}};
 $('#vd_tpl').onclick=()=>{const csv='﻿Objektart;Straße;PLZ;Ort;Wohnfläche;Kaufpreis (ohne Stellplatz);Verkauft im;Baujahr;Zustand;Notiz\r\n';
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Verkaeufe-Vorlage.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
-$('#vd_fromobj').onclick=()=>{const S=getState();$('#vd_adr').value=S.q_adresse||'';$('#vd_art').value=S.q_art;$('#vd_wfl').value=S.q_wfl||'';$('#vd_bj').value=S.q_bj||'';$('#vd_zu').value=S.q_zustand||'normal';
+$('#vd_fromobj').onclick=()=>{const S=getState();if(last&&isFinite(last.mwRoh))$('#vd_est').value=fN(Math.round(last.mwRoh/1000)*1000);$('#vd_adr').value=S.q_adresse||'';$('#vd_art').value=S.q_art;$('#vd_wfl').value=S.q_wfl||'';$('#vd_bj').value=S.q_bj||'';$('#vd_zu').value=S.q_zustand||'normal';
   const d=new Date();$('#vd_dat').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');toast('Objektdaten übernommen – Kaufpreis eintragen');$('#vd_kp').focus();};
-$('#vd_add').onclick=async()=>{if(!vdb)return;const r={adr:$('#vd_adr').value.trim(),art:$('#vd_art').value,wfl:num($('#vd_wfl').value),kp:num($('#vd_kp').value),dat:$('#vd_dat').value,bj:$('#vd_bj').value.trim(),zustand:$('#vd_zu').value,notiz:$('#vd_not').value.trim(),plz:plzOf($('#vd_adr').value)};
+$('#vd_add').onclick=async()=>{if(!vdb)return;const r={adr:$('#vd_adr').value.trim(),art:$('#vd_art').value,wfl:num($('#vd_wfl').value),kp:num($('#vd_kp').value),dat:$('#vd_dat').value,bj:$('#vd_bj').value.trim(),zustand:$('#vd_zu').value,notiz:$('#vd_not').value.trim(),est:num($('#vd_est').value)||null,plz:plzOf($('#vd_adr').value)};
   if(!r.wfl||!r.kp||!r.dat){toast('Bitte Fläche, Kaufpreis und Verkaufsmonat eintragen');return;}
   const b=$('#vd_add');b.disabled=true;
-  try{await vdb.collection('verkaeufe').add(r);['#vd_adr','#vd_wfl','#vd_kp','#vd_bj','#vd_not'].forEach(id=>$(id).value='');toast('Verkauf gespeichert');}
+  try{await vdb.collection('verkaeufe').add(r);['#vd_adr','#vd_wfl','#vd_kp','#vd_bj','#vd_not','#vd_est'].forEach(id=>$(id).value='');toast('Verkauf gespeichert');}
   catch(e){toast(e&&e.code==='quota_exceeded'?'Datenbank voll – bitte alte Einträge löschen':'Speichern nicht möglich');}finally{b.disabled=false;}};
 $('#vdb').addEventListener('click',async e=>{const d=e.target.closest('[data-vdel]');if(!d||!vdb)return;
   if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Löschen?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕';}},3000);return;}
