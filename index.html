@@ -530,11 +530,12 @@ aside .card{padding:18px}
       <div class="actions"><button class="btn pri" id="vd_add">+ Verkauf speichern</button><button class="btn" id="vd_fromobj">Aktuelles Objekt übernehmen</button></div>
       <h3>So sucht die App passende Verkäufe</h3>
       <div class="grid">
-        <label>Preisentwicklung pro Jahr<div class="unit"><input data-k="vdb_idx" inputmode="decimal"><span>%</span></div></label>
+        <label>Preisentwicklung pro Jahr <small>(leer = automatisch)</small><div class="unit"><input data-k="vdb_idx" inputmode="decimal" placeholder="automatisch"><span>%</span></div></label>
         <label>Fläche ähnlich ±<div class="unit"><input data-k="vdb_fl" inputmode="decimal"><span>%</span></div></label>
         <label>Nicht älter als<div class="unit"><input data-k="vdb_jahre" inputmode="numeric"><span>Jahre</span></div></label>
         <label>Nur gleiche PLZ bzw. gleicher Ort<select data-k="vdb_plz" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label>
       </div>
+      <p class="hint" id="vdbtrend" style="margin-top:8px"></p>
       <div class="actions" style="display:none"><button class="btn pri" id="vd_use">Passende übernehmen</button></div>
       <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th></th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -588,7 +589,7 @@ const DEF={
   vglmeth:'mean',
   e_vw:'359', e_vg:'3', e_ih:'14', e_ihs:'106', e_maw:'2', e_mag:'4', e_lz:'3',
   s_nhk:'', s_idx:'1,89', s_reg:'1,0', s_aa:'4', s_swf:'1,0',
-  g_v:'85', g_e:'15', g_s:'0', vglab:'10', vdb_idx:'2', vdb_fl:'30', vdb_jahre:'3', vdb_v:'2', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
+  g_v:'85', g_e:'15', g_s:'0', vglab:'10', vdb_idx:'', vdb_fl:'30', vdb_jahre:'3', vdb_v:'3', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
 };
 const STDW={etw:[85,15,0],efh:[70,0,30],zfh:[70,10,20],bung:[70,0,30],rh:[75,0,25],rmh:[75,0,25],mfh:[40,60,0],wgh:[25,75,0],gew:[20,80,0]};
 const GND={etw:80,efh:80,zfh:80,bung:80,rh:80,rmh:80,mfh:80,wgh:70,gew:50};
@@ -619,8 +620,10 @@ const MIG={q_mod:{gering:'mittel'},q_dachform:{'Krüppelwalmdach':'Walmdach','Ze
   q_etage:{'1. OG':'Obergeschoss','2. OG':'Obergeschoss','3. OG':'Obergeschoss','4. OG oder höher':'Obergeschoss'},
   q_ausr:{'Südwest':'Süd','Südost':'Süd'}};
 function migrate(s){s={...s};for(const k in MIG){if(s[k]!=null&&MIG[k][s[k]]!=null)s[k]=MIG[k][s[k]];}
-  // Eigene Verkäufe: früher Standard 5 Jahre, seit vdb_v 2 nur die letzten 3 Jahre (2022 lagen die Preise über heute)
-  if(!s.vdb_v){if(!has(s.vdb_jahre)||String(s.vdb_jahre)==='5')s.vdb_jahre='3';s.vdb_v='2';}
+  // Eigene Verkäufe: früher Standard 5 Jahre, seit vdb_v 2 nur die letzten 3 Jahre (2022 lagen die Preise über heute);
+  // seit vdb_v 3 Preisentwicklung automatisch aus den eigenen Verkäufen statt fest 2 % (leeres Feld = automatisch)
+  {const v=+s.vdb_v||1;if(v<2&&(!has(s.vdb_jahre)||String(s.vdb_jahre)==='5'))s.vdb_jahre='3';
+   if(v<3&&String(s.vdb_idx??'')==='2')s.vdb_idx='';s.vdb_v='3';}
   const y0=has(s.stichtag)?new Date(s.stichtag).getFullYear():new Date().getFullYear();
   Object.keys(s).forEach(k=>{const m=k.match(/^b_(\w+)_st$/);if(!m)return;const v=s[k],jk='b_'+m[1]+'_jahr';
     if(v==='voll')s[k]='san';else if(v==='alt'||v==='teil'){s[k]='san';if(!has(s[jk]))s[jk]=String(y0-15);}});
@@ -771,6 +774,7 @@ function calc(){
       <p class="note" style="margin-top:8px">Ableitung durch Claude aus allgemeiner Marktkenntnis – keine Live-Daten oder echten Inserate. Alle Prozentwerte und der Ausgangswert lassen sich überschreiben, der Marktpreis wird sofort neu berechnet.${vals.length||has(S.vglman)?' <b>Wird derzeit durch eigene Vergleichsobjekte bzw. manuellen Wert ersetzt.</b>':''}</p>`;
   } else $('#autovgl').innerHTML=STANDALONE?'':sampleFn?'<p class="hint">Noch kein Vergleich erstellt – oben auf „Marktwert mit Claude ermitteln“ tippen (Adresse und Wohnfläche aus Schritt 1 nötig).</p>':'<p class="hint">Automatischer Vergleich in dieser Ansicht nicht verfügbar – bitte oben den Preis je m² eintragen.</p>';
   let auto=null;try{auto=vdbMatch(S);}catch(e){}
+  try{vdbTrendInfo(S);}catch(e){}
   R.auto=auto;R.vdbAuto=false;
   if(!vals.length&&!(num(S.m_qm)>0)&&!has(S.vglman)&&auto&&auto.hits.length){
     const q=auto.hits.map(h=>h.qm),srt=[...q].sort((a,b)=>a-b),mean=q.reduce((a,b)=>a+b,0)/q.length;
@@ -872,7 +876,8 @@ function calc(){
   // Automatische Gewichtung
   let autoTxt='';
   {const w=[isFinite(vw)?100:0,0,0];autoTxt=isFinite(vw)?'Der Marktwert ist im Vergleichswertverfahren ermittelt.':'';
-   if(autoTxt&&R.vdbAuto){const n=R.vglN;autoTxt+=' Grundlage '+(n===1?'ist 1 Verkauf eines vergleichbaren Objekts':'sind '+n+' Verkäufe vergleichbarer Objekte')+' (gleiche Objektart, ähnliche Fläche, letzte '+fN(num(S.vdb_jahre)||3)+' Jahre), zeitlich auf den Stichtag angepasst.';}
+   if(autoTxt&&R.vdbAuto){const n=R.vglN;autoTxt+=' Grundlage '+(n===1?'ist 1 Verkauf eines vergleichbaren Objekts':'sind '+n+' Verkäufe vergleichbarer Objekte')+' (gleiche Objektart, ähnliche Fläche, letzte '+fN(num(S.vdb_jahre)||3)+' Jahre), zeitlich auf den Stichtag angepasst'+
+     (auto&&auto.idx?' (Preisentwicklung '+(auto.man?'':'laut eigenen Verkaufsdaten ')+pct(auto.idx)+' pro Jahr)':'')+'.';}
    setK('g_auto','1');setK('g_v',w[0]);setK('g_e',w[1]);setK('g_s',w[2]);S.g_v=String(w[0]);S.g_e=String(w[1]);S.g_s=String(w[2]);}
   // Ergebnis
   const ws=[['Vergleichswert',vw,num(S.g_v),'--v'],['Ertragswert',ew,num(S.g_e),'--e'],['Sachwert',sw,num(S.g_s),'--s']];
@@ -910,7 +915,7 @@ function calc(){
         e.innerHTML+='<div class="mwl" style="margin-top:14px">Grundlage: '+(H.length===1?'1 eigener Verkauf':H.length+' eigene Verkäufe')+'</div><div class="calc" style="margin-top:4px">'+
           H.slice(0,8).map(h=>row(esc(h.r.adr||h.r.plz||'Verkauf')+' · '+fN(num(h.r.wfl))+' m² · '+esc(String(h.r.dat||'').split('-').reverse().join('/')),fE(h.qm)+'/m²','sub')).join('')+
           (H.length>8?row('… und '+(H.length-8)+' weitere','','sub'):'')+'</div>'+
-          '<p class="hint" style="margin-top:8px">'+(auto.wider?'In '+esc(auto.plz?'PLZ '+auto.plz:ortName(auto.ort))+' gab es keinen passenden Verkauf – Verkäufe aus der Umgebung verwendet. ':'')+'Preise auf heute angepasst (Preisentwicklung '+fN(num(S.vdb_idx),1)+' % pro Jahr). <button class="btn sm" data-go="vdb">Verkäufe ansehen</button></p>';}
+          '<p class="hint" style="margin-top:8px">'+(auto.wider?'In '+esc(auto.plz?'PLZ '+auto.plz:ortName(auto.ort))+' gab es keinen passenden Verkauf – Verkäufe aus der Umgebung verwendet. ':'')+'Preise auf heute angepasst: '+esc(trendTxt(auto,S))+'. <button class="btn sm" data-go="vdb">Verkäufe ansehen</button></p>';}
     } else if(!(wfl>0)) e.innerHTML='<p class="hint"><b>Noch kein Marktwert:</b> Trag in Schritt 1 die '+esc(flLabel(art))+' ein.</p>';
     else{const ki=!STANDALONE&&sampleFn?'Tippe oben auf „Marktwert mit Claude ermitteln“ – oder: ':'';
       e.innerHTML=!auto||!auto.total
@@ -1421,7 +1426,9 @@ $('#vdb').addEventListener('click',async e=>{const d=e.target.closest('[data-vde
 // qm = Preis je m², zeitlich angepasst.
 function vdbMatch(S){
   const art=S.q_art,w=num(S.q_wfl),plz=plzOf(S.q_adresse),ort=ortOf(S.q_adresse);
-  const fl=(num(S.vdb_fl)||30)/100,maxJ=num(S.vdb_jahre)||3,idx=num(S.vdb_idx)/100,now=new Date();
+  const fl=(num(S.vdb_fl)||30)/100,maxJ=num(S.vdb_jahre)||3,now=new Date();
+  const man=has(S.vdb_idx),grp=TGRP[art],tr=man||!grp?null:vdbTrend(grp,Math.max(maxJ,2));
+  const idx=man?num(S.vdb_idx)/100:(tr&&tr.rate!=null?tr.rate:0);
   const all=vdbRows.map(d=>d.data());
   const pick=usePlz=>all.filter(r=>{if(r.art!==art||!(num(r.wfl)>0&&num(r.kp)>0))return false;if(w&&Math.abs(num(r.wfl)-w)/w>fl)return false;
     const [y,m]=String(r.dat||'').split('-').map(Number);if(!y)return false;r._mon=(now.getFullYear()-y)*12+(now.getMonth()+1-(m||6));if(r._mon/12>maxJ)return false;
@@ -1429,9 +1436,56 @@ function vdbMatch(S){
     .map(r=>({r,qm:num(r.kp)/num(r.wfl)*Math.pow(1+idx,Math.max(r._mon,0)/12)}));
   const strict=S.vdb_plz!=='0';let hits=pick(strict),wider=false;
   if(!hits.length&&strict&&(plz||ort)){hits=pick(false);wider=hits.length>0;}
-  return {total:all.length,hits,wider,plz,ort};}
-$('#vd_use').onclick=()=>{const S=getState();const idx=num(S.vdb_idx)/100;
-  const hits=vdbMatch(S).hits.map(h=>h.r);
+  return {total:all.length,hits,wider,plz,ort,idx,man,tr,grp,jahre:Math.max(maxJ,2)};}
+// Preisentwicklung aus den eigenen Verkäufen (zeitliche Anpassung, ImmoWertV § 9/§ 18 sinngemäß):
+// Regression log(€/m²) ~ Zeit + Ort + Neubau + Größe + Baujahr (+ Haustyp) je Gruppe über die letzten Jahre.
+// So zählt nur die echte Marktbewegung (u. a. Wirkung der Bauzinsen), nicht ob zufällig mehr Neubau oder
+// mehr gute Lagen verkauft wurden. Weil wenige Verkäufe streuen, wird der Wert Richtung 0 gezogen
+// (Gewicht tau²/(tau²+Standardfehler²), tau = 4 % pro Jahr): je unsicherer, desto vorsichtiger.
+const TGRP={etw:'etw',efh:'haus',zfh:'haus',bung:'haus',rh:'haus',rmh:'haus',mfh:'zins',wgh:'zins'};
+const TNAME={etw:'Wohnungen',haus:'Häuser',zins:'Mehrfamilien- und Geschäftshäuser'};
+let trendMemo={key:'',res:{}};
+function matInv(A){const k=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>i===j?1:0)]);
+  for(let c=0;c<k;c++){let p=c;for(let r=c+1;r<k;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*k;j++)M[c][j]/=d;
+    for(let r=0;r<k;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*k;j++)M[r][j]-=f*M[c][j];}}
+  return M.map(r=>r.slice(k));}
+// Kleinste Quadrate; Spalte 1 = Zeit. Gibt Steigung und Standardfehler der Zeit-Spalte zurück.
+function olsZeit(X,y){const n=X.length,keep=[0];
+  for(let j=1;j<X[0].length;j++){let lo=Infinity,hi=-Infinity;X.forEach(r=>{lo=Math.min(lo,r[j]);hi=Math.max(hi,r[j]);});if(hi-lo>1e-9)keep.push(j);}
+  if(keep[1]!==1)return null;const Z=X.map(r=>keep.map(j=>r[j])),k=keep.length;if(n<k+5)return null;
+  const A=[...Array(k)].map((_,i)=>[...Array(k)].map((_,j)=>Z.reduce((s,r)=>s+r[i]*r[j],0)+(i===j&&i>1?1e-4:0)));
+  const inv=matInv(A);if(!inv)return null;
+  const zy=[...Array(k)].map((_,i)=>Z.reduce((s,r,m)=>s+r[i]*y[m],0)),b=inv.map(row=>row.reduce((s,v,j)=>s+v*zy[j],0));
+  const s2=Z.reduce((s,r,m)=>{const e=y[m]-r.reduce((a,x,j)=>a+x*b[j],0);return s+e*e;},0)/(n-k);
+  return {b:b[1],se:Math.sqrt(s2*inv[1][1])};}
+function vdbTrend(grp,jahre){const now=new Date(),all=vdbRows.map(d=>d.data());
+  const key=vdbRows.map(d=>d.id).join(',').length+'|'+all.length+'|'+jahre+'|'+now.toISOString().slice(0,10);
+  if(trendMemo.key!==key)trendMemo={key,res:{}};if(trendMemo.res[grp])return trendMemo.res[grp];
+  const t0=now.getFullYear()+now.getMonth()/12+(now.getDate()-1)/365;
+  const xs=all.map(r=>{if(TGRP[r.art]!==grp||!(num(r.wfl)>0&&num(r.kp)>0))return null;const [y,m]=String(r.dat||'').split('-').map(Number);if(!y)return null;
+      const t=y+((m||6)-0.5)/12-t0,bj=parseInt(r.bj)||0;return -t>jahre?null:{t,q:Math.log(num(r.kp)/num(r.wfl)),o:r.ort||ortOf(r.adr)||r.plz||'',w:num(r.wfl),bj,neu:bj>=y-2,art:r.art};})
+    .filter(Boolean);
+  let res={rate:null,n:xs.length};
+  const span=xs.length?Math.max(...xs.map(x=>x.t))-Math.min(...xs.map(x=>x.t)):0;
+  if(xs.length>=12&&span>=1.5){const c={};xs.forEach(x=>c[x.o]=(c[x.o]||0)+1);let orte=Object.keys(c).filter(o=>o&&c[o]>=3).sort();
+    if(orte.length&&xs.every(x=>orte.includes(x.o)))orte=orte.slice(1); // Bezug: Orte mit wenigen Verkäufen, sonst der erste Ort
+    const typen=grp==='haus'?['rh','rmh','zfh','bung']:[];
+    const f=olsZeit(xs.map(x=>[1,x.t,...orte.map(o=>x.o===o?1:0),x.neu?1:0,Math.log(x.w),x.bj&&x.bj<1970?1:0,x.bj>=2000?1:0,...typen.map(a=>x.art===a?1:0)]),xs.map(x=>x.q));
+    if(f&&isFinite(f.b)&&isFinite(f.se)){const tau=0.04,wt=tau*tau/(tau*tau+f.se*f.se);
+      res={rate:Math.max(-0.1,Math.min(0.1,Math.exp(f.b*wt)-1)),roh:Math.exp(f.b)-1,se:f.se,n:xs.length};}}
+  return trendMemo.res[grp]=res;}
+const pct=r=>(r<0?'−':'+')+fN(Math.abs(r*100),1)+' %';
+function trendTxt(a,S){if(!a)return '';if(a.man)return 'Preisentwicklung '+pct(a.idx)+' pro Jahr (selbst eingetragen)';
+  if(a.tr&&a.tr.rate!=null)return 'Preisentwicklung '+pct(a.idx)+' pro Jahr, ermittelt aus '+a.tr.n+' Verkäufen ('+TNAME[a.grp]+') der letzten '+fN(a.jahre)+' Jahre – bereinigt um Lage, Größe, Baujahr und Neubau';
+  return 'zu wenige Verkäufe für eine Preisentwicklung, Preise unverändert übernommen';}
+function vdbTrendInfo(S){const e=$('#vdbtrend');if(!e)return;const J=Math.max(num(S.vdb_jahre)||3,2);
+  if(has(S.vdb_idx)){e.textContent='Preisentwicklung selbst eingetragen: '+pct(num(S.vdb_idx)/100)+' pro Jahr. Feld leeren = automatisch aus euren Verkäufen.';return;}
+  const g=['etw','haus','zins'].map(k=>[k,vdbTrend(k,J)]).filter(([,r])=>r.rate!=null);
+  e.textContent=g.length?'Automatisch aus euren Verkäufen der letzten '+fN(J)+' Jahre (bereinigt um Lage, Größe, Baujahr, Neubau): '+g.map(([k,r])=>TNAME[k]+' '+pct(r.rate)).join(', ')+' pro Jahr. Darin steckt die aktuelle Marktlage, z. B. die Wirkung der Bauzinsen. Für andere Objektarten oder bei zu wenigen Verkäufen werden die Preise nicht angepasst.'
+    :'Sobald genug Verkäufe da sind (mindestens 12 je Objektart über mehr als 1½ Jahre), rechnet die App die Preisentwicklung automatisch aus.';}
+$('#vd_use').onclick=()=>{const S=getState();const vm=vdbMatch(S),idx=vm.idx;
+  const hits=vm.hits.map(h=>h.r);
   if(!hits.length){toast('Keine passenden Verkäufe gefunden – Filter lockern');return;}
   const keep=vgl.filter(r=>num(r.kp)>0&&!String(r.bez).startsWith('Eigener Verkauf'));
   const add=hits.map(r=>({...blankV(),typ:'kauf',bez:'Eigener Verkauf: '+(r.adr||'')+' ('+r.dat.split('-').reverse().join('/')+(r.bj?', Bj. '+r.bj:'')+')',kp:String(r.kp),fl:String(r.wfl),zeit:fN((Math.pow(1+idx,Math.max(r._mon,0)/12)-1)*100,1)}));

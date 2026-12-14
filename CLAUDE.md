@@ -40,7 +40,14 @@ Claude-Hinweise. Dort gilt:
 - Der Preis je m² kommt **automatisch aus den eigenen Verkäufen** (`vdbMatch()`: gleiche Objektart,
   Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre` (Standard 3 Jahre; alte Bewertungen mit 5 werden über
   `migrate()` und `vdb_v` auf 3 gesetzt), gleiche PLZ bzw. gleicher Ort – ohne Treffer automatisch die
-  Umgebung), zeitlich angepasst mit `vdb_idx` % pro Jahr. Oder der Makler trägt den Preis je m² selbst ein.
+  Umgebung), zeitlich auf heute angepasst. Oder der Makler trägt den Preis je m² selbst ein.
+- **Marktlage / Preisentwicklung:** Feld `vdb_idx` leer (Standard) = automatisch aus den eigenen Verkäufen
+  (`vdbTrend()`): je Gruppe (Wohnungen / Häuser / Mehrfamilien- und Geschäftshäuser, `TGRP`) eine Regression
+  log(€/m²) ~ Zeit + Ort + Neubau + Größe + Baujahr (+ Haustyp) über die letzten `vdb_jahre` Jahre. So zählt
+  nur die echte Marktbewegung (z. B. Wirkung der Bauzinsen), nicht ein zufällig höherer Neubau- oder Lageanteil.
+  Unsichere Werte werden Richtung 0 gezogen (tau = 4 %/Jahr), Grenze ±10 %/Jahr, mindestens 12 Verkäufe über
+  1½ Jahre, sonst keine Anpassung. Trägt der Makler einen Wert ein, gilt dieser. Gewerbe wird nicht angepasst.
+  Alte Bewertungen mit dem früheren Standard 2 % werden über `migrate()` (`vdb_v` 3) auf automatisch gestellt.
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
 - PDF per Blob-Download (`savePdf()`).
 - Eigene Verkäufe in `localStorage` mit Export/Import (`localDb()`).
