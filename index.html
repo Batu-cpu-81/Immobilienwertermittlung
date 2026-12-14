@@ -510,8 +510,12 @@ aside .card{padding:18px}
     <p class="hint" id="vdbhint">Hier liegen die echten Kaufpreise aus euren Verkäufen. Die App sucht daraus automatisch passende Verkäufe (gleiche Objektart, ähnliche Fläche, letzte Jahre) und berechnet damit den Marktwert in Schritt 4. Ältere Verkäufe werden über die Preisentwicklung auf heute angepasst. Die Verkäufe sind online gespeichert und auf jedem Gerät verfügbar.</p>
     <div id="vdbstate" class="hint"></div>
     <div id="vdbbody" style="display:none">
-      <div id="vdbio" style="display:none" class="warnbox">Die Verkäufe sind nur in diesem Browser gespeichert. Für Sicherung oder ein anderes Gerät exportieren und dort importieren.
-        <div class="actions" style="margin-top:8px"><button class="btn sm" id="vd_exp">Verkäufe exportieren</button><label class="btn sm" style="margin:0">Verkäufe importieren<input type="file" id="vd_imp" accept=".json,application/json" style="display:none"></label></div></div>
+      <div class="warnbox" style="border-left-color:var(--accent)"><b>Excel-Liste importieren</b>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">Eine Zeile pro Verkauf, oben eine Zeile mit Überschriften. Die App erkennt die Spalten an der Überschrift: <b>Objektart</b>, <b>PLZ</b> (oder Adresse), <b>Wohnfläche</b>, <b>Kaufpreis</b> (ohne Stellplatz), <b>Verkauft</b> (Datum oder Monat/Jahr) – optional Straße, Ort, Baujahr, Zustand, Notiz. Geht mit Excel (.xlsx) und CSV.</div>
+        <div class="actions" style="margin-top:8px"><label class="btn sm pri" style="margin:0">Excel-/CSV-Liste importieren<input type="file" id="vd_imp" accept=".xlsx,.csv,.txt,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none"></label><button class="btn sm" id="vd_tpl">Vorlage herunterladen</button></div>
+        <div id="vdbimpres" style="font-size:13px;margin-top:8px"></div></div>
+      <div id="vdbio" style="display:none" class="warnbox">Die Verkäufe sind nur in diesem Browser gespeichert. Für Sicherung oder ein anderes Gerät „Verkäufe exportieren“ und die Datei dort über „Excel-/CSV-Liste importieren“ einlesen.
+        <div class="actions" style="margin-top:8px"><button class="btn sm" id="vd_exp">Verkäufe exportieren</button></div></div>
       <h3>Verkauf erfassen</h3>
       <div class="grid">
         <label>Adresse / Bezeichnung<input id="vd_adr" placeholder="Straße Nr., PLZ Ort"></label>
@@ -1261,8 +1265,116 @@ function vdbRender(){const tb=$('#vdb tbody');if(!tb)return;
     e=>{clearTimeout(t);st.textContent='Verkäufe konnten nicht geladen werden.';});})();
 $('#vd_exp').onclick=()=>{const c=vdb&&vdb.collection('x');if(!c||!c._all)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c._all(),null,1)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='Verkaeufe-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
-$('#vd_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;const c=vdb.collection('x');const cur=c._all();const ids=new Set(cur.map(r=>r._id));
-  const add=a.filter(r=>r&&num(r.kp)>0&&num(r.wfl)>0&&!ids.has(r._id)).map(r=>({...r,_id:r._id||('v'+Math.random().toString(36).slice(2))}));c._set(cur.concat(add));toast(add.length+' Verkäufe importiert');}catch(err){toast('Datei konnte nicht gelesen werden');}e.target.value='';};
+/* ---------- Import eigener Verkäufe: Excel (.xlsx), CSV oder Export-Datei (.json) – ohne Bibliothek ---------- */
+async function zipOpen(buf){const dv=new DataView(buf),td=new TextDecoder();let eo=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break;}
+  if(eo<0)throw {msg:'Die Datei ist keine Excel-Datei (.xlsx).'};
+  const E={};let p=dv.getUint32(eo+16,true);const n=dv.getUint16(eo+10,true);
+  for(let k=0;k<n&&dv.getUint32(p,true)===0x02014b50;k++){const nl=dv.getUint16(p+28,true);
+    E[td.decode(new Uint8Array(buf,p+46,nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)};
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);}
+  return async name=>{const e=E[name];if(!e)return null;const o=e.lo+30+dv.getUint16(e.lo+26,true)+dv.getUint16(e.lo+28,true);const d=new Uint8Array(buf,o,e.cs);
+    if(e.m===0)return td.decode(d);
+    if(e.m===8&&typeof DecompressionStream!=='undefined')return await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    throw {msg:'Dieser Browser kann die Excel-Datei nicht öffnen. Bitte in Excel als CSV speichern und die CSV importieren.'};};}
+const xEls=(n,tag)=>[...n.getElementsByTagNameNS('*',tag)];
+async function readXlsx(buf){const get=await zipOpen(buf);const P=s=>new DOMParser().parseFromString(s,'application/xml');
+  const ss=await get('xl/sharedStrings.xml');const shared=ss?xEls(P(ss),'si').map(si=>xEls(si,'t').map(x=>x.textContent).join('')):[];
+  let sheet='xl/worksheets/sheet1.xml';
+  try{const wb=P(await get('xl/workbook.xml')),rel=P(await get('xl/_rels/workbook.xml.rels'));const s0=xEls(wb,'sheet')[0];
+    const rid=s0&&(s0.getAttribute('r:id')||s0.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
+    const r=xEls(rel,'Relationship').find(x=>x.getAttribute('Id')===rid);
+    if(r){const tg=r.getAttribute('Target');sheet=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');}}catch(e){}
+  const xml=await get(sheet);if(!xml)throw {msg:'In der Excel-Datei wurde keine Tabelle gefunden.'};
+  const col=ref=>{let n=0;for(const ch of ref.replace(/[^A-Z]/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1;};
+  // Zeilen nach ihrer Excel-Nummer ablegen (leere Zeilen fehlen in der Datei) – so stimmen die gemeldeten Zeilennummern
+  const rows=[];xEls(P(xml),'row').forEach((row,ri)=>{const a=[];xEls(row,'c').forEach((c,i)=>{const ty=c.getAttribute('t'),v=xEls(c,'v')[0],r=c.getAttribute('r');
+    let val='';if(ty==='s')val=shared[+(v&&v.textContent)]??'';else if(ty==='inlineStr')val=xEls(c,'t').map(x=>x.textContent).join('');
+    else if(v){val=v.textContent;if(!ty||ty==='n')val={n:parseFloat(val)};}
+    a[r?col(r):i]=val;});const rn=+row.getAttribute('r');rows[rn>0?rn-1:ri]=a;});
+  return rows;}
+function readCsv(buf){let s=new TextDecoder('utf-8').decode(buf);if(s.includes('�'))s=new TextDecoder('windows-1252').decode(buf);
+  s=s.replace(/^﻿/,'').replace(/^sep=.?\r?\n/i,'');
+  const h=s.split(/\r?\n/).find(l=>l.trim())||'';const d=[';','\t',','].map(c=>[c,h.split(c).length]).sort((x,y)=>y[1]-x[1])[0][0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(q){if(ch==='"'){if(s[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+    else if(ch==='"')q=true;else if(ch===d){row.push(f);f='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&s[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=ch;}
+  row.push(f);rows.push(row);return rows;}
+// Spalten an der Überschrift erkennen (Reihenfolge wichtig: „Verkaufspreis“ ist ein Preis, „Baujahr“ kein Verkaufsjahr)
+const VCOL=[['kp',/kaufpreis|verkaufspreis|^preis|^kp\b/],['bj',/baujahr|^bj\b/],['datj',/jahr$/],['art',/objektart|immobilienart|objekttyp|^art\b|^typ\b/],
+  ['strasse',/stra(ss|ß)e|^str\b/],['plz',/^plz|postleitzahl/],['ort',/^ort\b|^stadt|gemeinde/],['adr',/adresse|anschrift|^objekt$|bezeichnung/],
+  ['wfl',/wohnfl|^fl(ä|ae)che|^wfl|^m²|^qm\b/],['dat',/verkauf|datum|monat|beurkund|notar/],['zustand',/zustand/],['notiz',/notiz|bemerk|anmerk|hinweis|kommentar/]];
+const vTxt=v=>v&&typeof v==='object'?(isFinite(v.n)?String(v.n):''):String(v??'').trim();
+const vNum=v=>v&&typeof v==='object'?v.n:num(v);
+const p2=x=>String(x).padStart(2,'0');
+const VMON={jan:1,feb:2,'mär':3,mae:3,mar:3,apr:4,mai:5,may:5,jun:6,jul:7,aug:8,sep:9,okt:10,oct:10,nov:11,dez:12,dec:12};
+function vDate(v,yv){const y=Math.round(vNum(yv))||0;let m,r=['',0];
+  if(v&&typeof v==='object'){const n=v.n;
+    if(n>20000&&n<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5);r=[d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1),0];}
+    else if(n>=1&&n<=12&&y)r=[y+'-'+p2(n),0];else if(n>=1980&&n<=2100)r=[Math.round(n)+'-06',1];}
+  else{const s=String(v??'').trim().toLowerCase();
+    if(!s){if(y>=1980)r=[y+'-06',1];}
+    else if(m=s.match(/^(\d{4})-(\d{1,2})/))r=[m[1]+'-'+p2(m[2]),0];
+    else if(m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})\b/))r=[(m[3].length===2?'20'+m[3]:m[3])+'-'+p2(m[2]),0];
+    else if(m=s.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{4})$/))r=[m[2]+'-'+p2(m[1]),0];
+    else if(m=s.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{2})$/))r=['20'+m[2]+'-'+p2(m[1]),0];
+    else if(m=s.match(/^(\d{4})$/))r=[m[1]+'-06',1];
+    else if((m=s.match(/^(\d{1,2})$/))&&y)r=[y+'-'+p2(m[1]),0];
+    else if((m=s.match(/([a-zä]{3})[a-zä]*\.?\s*(\d{4})?/))&&VMON[m[1]]&&(m[2]||y))r=[(m[2]||y)+'-'+p2(VMON[m[1]]),0];}
+  const mo=+String(r[0]).slice(5);return r[0]&&mo>=1&&mo<=12?r:['',0];}
+function vArt(v){const s=String(v??'').toLowerCase().replace(/[\s\-–\/]+/g,' ').trim();if(MEN[s])return s;
+  const R=[[/eigentumswohnung|\betw\b|wohnung|apartment|appartement|penthouse|maisonette/,'etw'],[/zweifamilien|\bzfh\b/,'zfh'],[/mehrfamilien|\bmfh\b/,'mfh'],
+    [/wohn und gesch|gesch(ä|ae)ftshaus|\bwgh\b/,'wgh'],[/bungalow/,'bung'],[/reihenmittel|mittelhaus|\brmh\b|^reihenhaus$/,'rmh'],
+    [/doppelhaus|\bdhh\b|reihenend|endhaus|\breh\b/,'rh'],[/einfamilien|\befh\b|^haus$|villa|landhaus/,'efh'],[/gewerbe|b(ü|ue)ro|halle|laden|praxis|lager/,'gew']];
+  for(const [r,a] of R)if(r.test(s))return a;return '';}
+function vZust(v){const s=String(v??'').toLowerCase();if(!s)return '';
+  if(/sanierungsbed|kernsanierung/.test(s))return 'sanierungsbedürftig';if(/renovierungsbed|renovierung/.test(s))return 'renovierungsbedürftig';
+  if(/neuwertig|neubau|^neu\b|erstbezug/.test(s))return 'neuwertig';if(/saniert|modernisiert|gut|gepflegt/.test(s))return 'gut';
+  if(/normal|mittel|durchschnitt/.test(s))return 'normal';return String(v).trim();}
+async function vdbReadFile(f){
+  const buf=await f.arrayBuffer(),name=f.name.toLowerCase(),head=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
+  const lead=new TextDecoder().decode(buf.slice(0,64)).replace(/^﻿/,'').trim();
+  if(/\.json$/.test(name)||lead.startsWith('[')){let a;try{a=JSON.parse(new TextDecoder().decode(buf));}catch(e){a=null;}
+    if(!Array.isArray(a))throw {msg:'Die Datei hat ein unbekanntes Format.'};
+    return {recs:a.filter(r=>r&&r.art&&num(r.kp)>0&&num(r.wfl)>0&&r.dat),skip:[]};}
+  if(/\.xls$/.test(name))throw {msg:'Alte Excel-Dateien (.xls) gehen leider nicht. Bitte in Excel „Speichern unter“ → „Excel-Arbeitsmappe (.xlsx)“ wählen.'};
+  const rows=head[0]===0x50&&head[1]===0x4b?await readXlsx(buf):readCsv(buf);
+  // Kopfzeile: die erste Zeile (unter den ersten 15), in der Kaufpreis und Fläche erkannt werden
+  let hi=-1,H={};
+  for(let i=0;i<Math.min(rows.length,15)&&hi<0;i++){const M={};(rows[i]||[]).forEach((c,j)=>{const h=vTxt(c).toLowerCase().replace(/\s+/g,' ');if(!h)return;
+      const k=(VCOL.find(([,r])=>r.test(h))||[])[0];if(k&&M[k]==null)M[k]=j;});
+    if(M.kp!=null&&M.wfl!=null){hi=i;H=M;}}
+  if(hi<0)throw {msg:'Keine passenden Überschriften gefunden. Die Liste braucht oben eine Zeile mit Überschriften wie Objektart, PLZ, Wohnfläche, Kaufpreis, Verkauft.'};
+  const recs=[],skip=[];const cell=(r,k)=>H[k]!=null?r[H[k]]:'';
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i]||[];if(!r.some(c=>vTxt(c)))continue;
+    const why=[];const art=vArt(cell(r,'art')),wfl=vNum(cell(r,'wfl')),kp=vNum(cell(r,'kp')),[dat,nurJahr]=vDate(cell(r,'dat'),cell(r,'datj'));
+    if(!art)why.push(H.art==null?'Spalte Objektart fehlt':(vTxt(cell(r,'art'))?'Objektart „'+vTxt(cell(r,'art'))+'“ unbekannt':'Objektart fehlt'));
+    if(!(wfl>0))why.push('Wohnfläche fehlt');if(!(kp>0))why.push('Kaufpreis fehlt');if(!dat)why.push('Verkaufsdatum fehlt oder unklar');
+    if(why.length){skip.push('Zeile '+(i+1)+': '+why.join(', '));continue;}
+    let pz=cell(r,'plz'),ort=vTxt(cell(r,'ort'));
+    if(pz&&typeof pz==='object')pz=isFinite(pz.n)?String(Math.round(pz.n)).padStart(5,'0'):'';else{const t0=vTxt(pz);pz=plzOf(t0)||(/^\d{4,5}$/.test(t0)?t0.padStart(5,'0'):'');if(!ort&&/[a-zäöü]/i.test(t0))ort=t0.replace(/\b\d{5}\b/,'').trim();}
+    const str=vTxt(cell(r,'strasse'));let adr=vTxt(cell(r,'adr'));
+    if(!pz)pz=plzOf(adr)||plzOf(ort);
+    const po=[pz,ort&&!adr.includes(ort)?ort:''].filter(Boolean).join(' ');
+    adr=adr?(pz&&!adr.includes(pz)?adr+', '+po:adr):[str,po].filter(Boolean).join(', ');
+    const bj=vNum(cell(r,'bj'));
+    const notiz=[vTxt(cell(r,'notiz')),nurJahr?'Verkaufsmonat unbekannt':''].filter(Boolean).join(' · ');
+    recs.push({adr,plz:pz,art,wfl:Math.round(wfl*10)/10,kp:Math.round(kp),dat,bj:bj>1000?String(Math.round(bj)):'',zustand:vZust(cell(r,'zustand')),notiz});}
+  return {recs,skip};}
+$('#vd_imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!vdb)return;const out=$('#vdbimpres');out.innerHTML='Lese die Datei …';
+  try{const {recs,skip}=await vdbReadFile(f);const c=vdb.collection('verkaeufe');
+    const key=r=>[r.art,num(r.wfl),num(r.kp),r.dat,r.plz||plzOf(r.adr)].join('|');const seen=new Set(vdbRows.map(d=>key(d.data())));
+    const add=[];let dup=0;recs.forEach(r=>{const k=key(r);if(seen.has(k)){dup++;return;}seen.add(k);add.push(r);});
+    if(c._set){c._set(c._all().concat(add.map(r=>({...r,_id:r._id||('v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8))}))));}
+    else{for(const r of add){const {_id,...rr}=r;await c.add(rr);}}
+    out.innerHTML='<b style="color:var(--ok)">✓ '+(add.length===1?'1 Verkauf':add.length+' Verkäufe')+' importiert.</b>'+(dup?' '+dup+(dup===1?' war':' waren')+' schon vorhanden.':'')+
+      (skip.length?'<br><b>'+skip.length+(skip.length===1?' Zeile':' Zeilen')+' übersprungen:</b><br>'+skip.slice(0,15).map(esc).join('<br>')+(skip.length>15?'<br>… und '+(skip.length-15)+' weitere':''):'');
+    toast(add.length+' Verkäufe importiert');}
+  catch(err){out.innerHTML='<b style="color:var(--warn)">Import nicht möglich:</b> '+esc(err&&err.msg||'Die Datei konnte nicht gelesen werden.');}};
+$('#vd_tpl').onclick=()=>{const csv='﻿Objektart;Straße;PLZ;Ort;Wohnfläche;Kaufpreis (ohne Stellplatz);Verkauft im;Baujahr;Zustand;Notiz\r\n';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Verkaeufe-Vorlage.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
 $('#vd_fromobj').onclick=()=>{const S=getState();$('#vd_adr').value=S.q_adresse||'';$('#vd_art').value=S.q_art;$('#vd_wfl').value=S.q_wfl||'';$('#vd_bj').value=S.q_bj||'';$('#vd_zu').value=S.q_zustand||'normal';
   const d=new Date();$('#vd_dat').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');toast('Objektdaten übernommen – Kaufpreis eintragen');$('#vd_kp').focus();};
 $('#vd_add').onclick=async()=>{if(!vdb)return;const r={adr:$('#vd_adr').value.trim(),art:$('#vd_art').value,wfl:num($('#vd_wfl').value),kp:num($('#vd_kp').value),dat:$('#vd_dat').value,bj:$('#vd_bj').value.trim(),zustand:$('#vd_zu').value,notiz:$('#vd_not').value.trim(),plz:plzOf($('#vd_adr').value)};

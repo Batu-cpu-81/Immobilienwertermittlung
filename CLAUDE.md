@@ -52,7 +52,11 @@ Claude-Hinweise. Dort gilt:
 - Das Repository und die GitHub-Pages-Seite sind **öffentlich**.
 - Verkaufsdaten, Kundendaten oder Kaufpreise **nie** in das Repository oder in `index.html` schreiben.
   Verkaufslisten des Maklers werden nur als Importdatei (JSON) übergeben und bleiben auf seinen Geräten.
-- Format einer Importdatei: JSON-Array mit Objekten
+- Import unter „Eigene Verkäufe“: Excel (.xlsx, eigener Leser `readXlsx()` ohne Bibliothek),
+  CSV (`readCsv()`, Trennzeichen ; , oder Tab) oder Export-Datei (.json). Spalten werden über die
+  Überschrift erkannt (`VCOL`), Objektart/Datum/Zustand über `vArt()`, `vDate()`, `vZust()`.
+  Ungültige Zeilen werden mit Grund gemeldet, doppelte übersprungen.
+- Format der Export-/Importdatei (.json): Array mit Objekten
   `{adr, plz, art, wfl, kp, dat: "JJJJ-MM", bj, zustand, notiz}`; `art` ist einer der Schlüssel aus `MEN`
   (etw, efh, zfh, bung, rh, rmh, mfh, wgh, gew), `kp` ohne Stellplatz.
 
