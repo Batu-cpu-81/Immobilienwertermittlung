@@ -38,7 +38,8 @@ Auf claude.ai bleibt der Knopf „Marktwert mit Claude ermitteln“ als Zusatz e
 Die GitHub-Version (`STANDALONE === true`) zeigt **kein Claude**: keine Claude-Knöpfe, keine
 Claude-Hinweise. Dort gilt:
 - Der Preis je m² kommt **automatisch aus den eigenen Verkäufen** (`vdbMatch()`: gleiche Objektart,
-  Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre`, gleiche PLZ bzw. gleicher Ort – ohne Treffer automatisch die
+  Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre` (Standard 3 Jahre; alte Bewertungen mit 5 werden über
+  `migrate()` und `vdb_v` auf 3 gesetzt), gleiche PLZ bzw. gleicher Ort – ohne Treffer automatisch die
   Umgebung), zeitlich angepasst mit `vdb_idx` % pro Jahr. Oder der Makler trägt den Preis je m² selbst ein.
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
 - PDF per Blob-Download (`savePdf()`).

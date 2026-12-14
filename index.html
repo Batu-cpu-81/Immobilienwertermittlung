@@ -295,7 +295,7 @@ aside .card{padding:18px}
       <label id="lq_stpw">Wert je Stellplatz/Garage <small id="lq_stpw_s">(trägt Claude ein)</small><div class="unit"><input data-k="m_stpw" inputmode="decimal"><span>€</span></div></label>
     </div>
     <div id="s4res"></div>
-    <input type="hidden" data-k="ki_txt"><input type="hidden" data-k="q_brw_quelle"><input type="hidden" data-k="m_swf_man"><input type="hidden" data-k="m_miete"><input type="hidden" data-k="m_lz"><input type="hidden" data-k="m_swf"><input type="hidden" data-k="m_stpm">
+    <input type="hidden" data-k="ki_txt"><input type="hidden" data-k="vdb_v"><input type="hidden" data-k="q_brw_quelle"><input type="hidden" data-k="m_swf_man"><input type="hidden" data-k="m_miete"><input type="hidden" data-k="m_lz"><input type="hidden" data-k="m_swf"><input type="hidden" data-k="m_stpm">
     <div id="kiout"></div>
   </div>
   <div class="actions" style="margin:-4px 0 18px"><span class="hint" style="width:100%;margin:0;font-size:13px;color:var(--muted)">Mehr Möglichkeiten:</span><button class="btn" data-go="vdb">Eigene Verkäufe →</button><button class="btn" data-go="vergleich">Echte Vergleichsobjekte ergänzen →</button><button class="btn" data-go="bericht">Kurzbericht ansehen →</button></div>
@@ -588,7 +588,7 @@ const DEF={
   vglmeth:'mean',
   e_vw:'359', e_vg:'3', e_ih:'14', e_ihs:'106', e_maw:'2', e_mag:'4', e_lz:'3',
   s_nhk:'', s_idx:'1,89', s_reg:'1,0', s_aa:'4', s_swf:'1,0',
-  g_v:'85', g_e:'15', g_s:'0', vglab:'10', vdb_idx:'2', vdb_fl:'30', vdb_jahre:'5', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
+  g_v:'85', g_e:'15', g_s:'0', vglab:'10', vdb_idx:'2', vdb_fl:'30', vdb_jahre:'3', vdb_v:'2', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
 };
 const STDW={etw:[85,15,0],efh:[70,0,30],zfh:[70,10,20],bung:[70,0,30],rh:[75,0,25],rmh:[75,0,25],mfh:[40,60,0],wgh:[25,75,0],gew:[20,80,0]};
 const GND={etw:80,efh:80,zfh:80,bung:80,rh:80,rmh:80,mfh:80,wgh:70,gew:50};
@@ -619,6 +619,8 @@ const MIG={q_mod:{gering:'mittel'},q_dachform:{'Krüppelwalmdach':'Walmdach','Ze
   q_etage:{'1. OG':'Obergeschoss','2. OG':'Obergeschoss','3. OG':'Obergeschoss','4. OG oder höher':'Obergeschoss'},
   q_ausr:{'Südwest':'Süd','Südost':'Süd'}};
 function migrate(s){s={...s};for(const k in MIG){if(s[k]!=null&&MIG[k][s[k]]!=null)s[k]=MIG[k][s[k]];}
+  // Eigene Verkäufe: früher Standard 5 Jahre, seit vdb_v 2 nur die letzten 3 Jahre (2022 lagen die Preise über heute)
+  if(!s.vdb_v){if(!has(s.vdb_jahre)||String(s.vdb_jahre)==='5')s.vdb_jahre='3';s.vdb_v='2';}
   const y0=has(s.stichtag)?new Date(s.stichtag).getFullYear():new Date().getFullYear();
   Object.keys(s).forEach(k=>{const m=k.match(/^b_(\w+)_st$/);if(!m)return;const v=s[k],jk='b_'+m[1]+'_jahr';
     if(v==='voll')s[k]='san';else if(v==='alt'||v==='teil'){s[k]='san';if(!has(s[jk]))s[jk]=String(y0-15);}});
@@ -870,7 +872,7 @@ function calc(){
   // Automatische Gewichtung
   let autoTxt='';
   {const w=[isFinite(vw)?100:0,0,0];autoTxt=isFinite(vw)?'Der Marktwert ist im Vergleichswertverfahren ermittelt.':'';
-   if(autoTxt&&R.vdbAuto){const n=R.vglN;autoTxt+=' Grundlage '+(n===1?'ist 1 Verkauf eines vergleichbaren Objekts':'sind '+n+' Verkäufe vergleichbarer Objekte')+' (gleiche Objektart, ähnliche Fläche, letzte '+fN(num(S.vdb_jahre)||5)+' Jahre), zeitlich auf den Stichtag angepasst.';}
+   if(autoTxt&&R.vdbAuto){const n=R.vglN;autoTxt+=' Grundlage '+(n===1?'ist 1 Verkauf eines vergleichbaren Objekts':'sind '+n+' Verkäufe vergleichbarer Objekte')+' (gleiche Objektart, ähnliche Fläche, letzte '+fN(num(S.vdb_jahre)||3)+' Jahre), zeitlich auf den Stichtag angepasst.';}
    setK('g_auto','1');setK('g_v',w[0]);setK('g_e',w[1]);setK('g_s',w[2]);S.g_v=String(w[0]);S.g_e=String(w[1]);S.g_s=String(w[2]);}
   // Ergebnis
   const ws=[['Vergleichswert',vw,num(S.g_v),'--v'],['Ertragswert',ew,num(S.g_e),'--e'],['Sachwert',sw,num(S.g_s),'--s']];
@@ -913,7 +915,7 @@ function calc(){
     else{const ki=!STANDALONE&&sampleFn?'Tippe oben auf „Marktwert mit Claude ermitteln“ – oder: ':'';
       e.innerHTML=!auto||!auto.total
         ?'<p class="hint"><b>Noch kein Marktwert.</b> '+ki+'Importiere einmal eure Verkaufsliste unter „Eigene Verkäufe“ – danach rechnet die App hier automatisch. Oder trag oben den Preis je m² selbst ein.</p><div class="actions" style="margin-top:10px"><button class="btn sm pri" data-go="vdb">Eigene Verkäufe öffnen</button></div>'
-        :'<p class="hint"><b>Noch kein Marktwert.</b> '+ki+'Unter euren '+fN(auto.total)+' gespeicherten Verkäufen ist keiner passend (gleiche Objektart, Fläche ±'+fN(num(S.vdb_fl)||30)+' %, letzte '+fN(num(S.vdb_jahre)||5)+' Jahre). Trag oben den Preis je m² selbst ein – oder lockere die Suche unter „Eigene Verkäufe“.</p><div class="actions" style="margin-top:10px"><button class="btn sm" data-go="vdb">Eigene Verkäufe öffnen</button></div>';}}}
+        :'<p class="hint"><b>Noch kein Marktwert.</b> '+ki+'Unter euren '+fN(auto.total)+' gespeicherten Verkäufen ist keiner passend (gleiche Objektart, Fläche ±'+fN(num(S.vdb_fl)||30)+' %, letzte '+fN(num(S.vdb_jahre)||3)+' Jahre). Trag oben den Preis je m² selbst ein – oder lockere die Suche unter „Eigene Verkäufe“.</p><div class="actions" style="margin-top:10px"><button class="btn sm" data-go="vdb">Eigene Verkäufe öffnen</button></div>';}}}
   // Sidebar
   $('#s-mw').textContent=isFinite(mwr)?fE(mwr):'–';{const mm=$('#mini-mw');if(mm)mm.textContent=$('#s-mw').textContent;}if(typeof stepMarks==='function')stepMarks();
   $('#s-span').textContent=isFinite(mwr)?'Spanne '+fE(lo)+' – '+fE(hi):'Werte eintragen, um zu starten';
@@ -1419,7 +1421,7 @@ $('#vdb').addEventListener('click',async e=>{const d=e.target.closest('[data-vde
 // qm = Preis je m², zeitlich angepasst.
 function vdbMatch(S){
   const art=S.q_art,w=num(S.q_wfl),plz=plzOf(S.q_adresse),ort=ortOf(S.q_adresse);
-  const fl=(num(S.vdb_fl)||30)/100,maxJ=num(S.vdb_jahre)||5,idx=num(S.vdb_idx)/100,now=new Date();
+  const fl=(num(S.vdb_fl)||30)/100,maxJ=num(S.vdb_jahre)||3,idx=num(S.vdb_idx)/100,now=new Date();
   const all=vdbRows.map(d=>d.data());
   const pick=usePlz=>all.filter(r=>{if(r.art!==art||!(num(r.wfl)>0&&num(r.kp)>0))return false;if(w&&Math.abs(num(r.wfl)-w)/w>fl)return false;
     const [y,m]=String(r.dat||'').split('-').map(Number);if(!y)return false;r._mon=(now.getFullYear()-y)*12+(now.getMonth()+1-(m||6));if(r._mon/12>maxJ)return false;
