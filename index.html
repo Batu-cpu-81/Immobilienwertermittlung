@@ -91,6 +91,12 @@ aside .card{padding:18px}
 #s4res .big{font-size:30px;font-weight:700;color:var(--accent);margin:2px 0 4px}
 #s4res .calc{margin-top:8px}
 #s4res .hint{margin:0}
+#vdbwrap{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:20px 16px 40px}
+#vdbwrap[hidden]{display:none}
+#vdbwrap .inner{max-width:900px;margin:0 auto}
+#vdbwrap .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
+#vdbwrap .bar h1{margin:0;font-size:22px}
+#vdbwrap #t-vdb .card>h2{display:none}
 .mwl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 .span{color:var(--muted);font-size:13.5px;margin-top:2px}
 .meth{margin-top:14px}
@@ -159,7 +165,7 @@ aside .card{padding:18px}
 <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
   <div><h1>Immobilienwertermittlung</h1>
   <p>Markteinschätzung im Vergleichswertverfahren · in 5 Schritten zum Marktwert</p></div>
-  <button class="btn neu-btn">✕ Neue Bewertung</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="vdb">Eigene Verkäufe</button><button class="btn neu-btn">✕ Neue Bewertung</button></div>
 </header>
 <div id="mini"><div><span>Marktwert</span><br><b id="mini-mw">–</b></div><button class="btn sm pri" data-step-go="5">Bericht →</button></div>
 
@@ -393,38 +399,7 @@ aside .card{padding:18px}
   </div>
 </section>
 
-<section class="tab" id="t-vdb">
-  <div class="card">
-    <h2>Eigene Verkäufe <small style="font-weight:400;color:var(--muted);font-size:13px">Vergleichsdatenbank</small></h2>
-    <p class="hint" id="vdbhint">Hier sammelst du echte Kaufpreise aus euren Verkäufen. Sie sind online gespeichert, auf jedem Gerät verfügbar und schlagen jede Schätzung. Mit „Passende übernehmen“ landen Verkäufe derselben Objektart mit ähnlicher Fläche als Vergleichsobjekte in der Berechnung. Ältere Verkäufe werden über die Preisentwicklung automatisch auf heute angepasst.</p>
-    <div id="vdbstate" class="hint"></div>
-    <div id="vdbbody" style="display:none">
-      <h3>Verkauf erfassen</h3>
-      <div class="grid">
-        <label>Adresse / Bezeichnung<input id="vd_adr" placeholder="Straße Nr., PLZ Ort"></label>
-        <label>Objektart<select id="vd_art"></select></label>
-        <label>Wohn-/Nutzfläche<div class="unit"><input id="vd_wfl" inputmode="decimal"><span>m²</span></div></label>
-        <label>Kaufpreis <small>(ohne Stellplatz)</small><div class="unit"><input id="vd_kp" inputmode="decimal"><span>€</span></div></label>
-        <label>Verkauft im<input id="vd_dat" type="month"></label>
-        <label>Baujahr<input id="vd_bj" inputmode="numeric"></label>
-        <label>Zustand<select id="vd_zu"><option>neuwertig</option><option>gut</option><option selected>normal</option><option>renovierungsbedürftig</option><option>sanierungsbedürftig</option></select></label>
-        <label>Notiz<input id="vd_not" placeholder="z. B. Garage, großer Garten"></label>
-      </div>
-      <div class="actions"><button class="btn pri" id="vd_add">+ Verkauf speichern</button><button class="btn" id="vd_fromobj">Aktuelles Objekt übernehmen</button></div>
-      <h3>Übernahme in den Vergleich</h3>
-      <div class="grid">
-        <label>Preisentwicklung pro Jahr<div class="unit"><input data-k="vdb_idx" inputmode="decimal"><span>%</span></div></label>
-        <label>Fläche ähnlich ±<div class="unit"><input data-k="vdb_fl" inputmode="decimal"><span>%</span></div></label>
-        <label>Nicht älter als<div class="unit"><input data-k="vdb_jahre" inputmode="numeric"><span>Jahre</span></div></label>
-        <label>Nur gleiche PLZ<select data-k="vdb_plz" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label>
-      </div>
-      <div class="actions"><button class="btn pri" id="vd_use">Passende übernehmen</button></div>
-      <div id="vdbio" style="display:none" class="warnbox">Die Verkäufe sind nur in diesem Browser gespeichert. Für Sicherung oder ein anderes Gerät exportieren und dort importieren.
-        <div class="actions" style="margin-top:8px"><button class="btn sm" id="vd_exp">Verkäufe exportieren</button><label class="btn sm" style="margin:0">Verkäufe importieren<input type="file" id="vd_imp" accept=".json,application/json" style="display:none"></label></div></div>
-      <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th></th></tr></thead><tbody></tbody></table></div>
-    </div>
-  </div>
-</section>
+
 
 <!-- 3 ERTRAG -->
 <section class="tab" id="t-ertrag" style="display:none">
@@ -526,6 +501,43 @@ aside .card{padding:18px}
 
 </details>
 
+<!-- EIGENE VERKÄUFE (eigene Seite, Knopf oben) -->
+<div id="vdbwrap" hidden><div class="inner">
+  <div class="bar"><h1>Eigene Verkäufe</h1><button class="btn pri" id="vdbclose">← Zurück zur Bewertung</button></div>
+<section class="tab" id="t-vdb">
+  <div class="card">
+    <h2>Eigene Verkäufe <small style="font-weight:400;color:var(--muted);font-size:13px">Vergleichsdatenbank</small></h2>
+    <p class="hint" id="vdbhint">Hier liegen die echten Kaufpreise aus euren Verkäufen. Die App sucht daraus automatisch passende Verkäufe (gleiche Objektart, ähnliche Fläche, letzte Jahre) und berechnet damit den Marktwert in Schritt 4. Ältere Verkäufe werden über die Preisentwicklung auf heute angepasst. Die Verkäufe sind online gespeichert und auf jedem Gerät verfügbar.</p>
+    <div id="vdbstate" class="hint"></div>
+    <div id="vdbbody" style="display:none">
+      <div id="vdbio" style="display:none" class="warnbox">Die Verkäufe sind nur in diesem Browser gespeichert. Für Sicherung oder ein anderes Gerät exportieren und dort importieren.
+        <div class="actions" style="margin-top:8px"><button class="btn sm" id="vd_exp">Verkäufe exportieren</button><label class="btn sm" style="margin:0">Verkäufe importieren<input type="file" id="vd_imp" accept=".json,application/json" style="display:none"></label></div></div>
+      <h3>Verkauf erfassen</h3>
+      <div class="grid">
+        <label>Adresse / Bezeichnung<input id="vd_adr" placeholder="Straße Nr., PLZ Ort"></label>
+        <label>Objektart<select id="vd_art"></select></label>
+        <label>Wohnfläche<div class="unit"><input id="vd_wfl" inputmode="decimal"><span>m²</span></div></label>
+        <label>Kaufpreis <small>(ohne Stellplatz)</small><div class="unit"><input id="vd_kp" inputmode="decimal"><span>€</span></div></label>
+        <label>Verkauft im<input id="vd_dat" type="month"></label>
+        <label>Baujahr<input id="vd_bj" inputmode="numeric"></label>
+        <label>Zustand<select id="vd_zu"><option>neuwertig</option><option>gut</option><option selected>normal</option><option>renovierungsbedürftig</option><option>sanierungsbedürftig</option></select></label>
+        <label>Notiz<input id="vd_not" placeholder="z. B. Garage, großer Garten"></label>
+      </div>
+      <div class="actions"><button class="btn pri" id="vd_add">+ Verkauf speichern</button><button class="btn" id="vd_fromobj">Aktuelles Objekt übernehmen</button></div>
+      <h3>So sucht die App passende Verkäufe</h3>
+      <div class="grid">
+        <label>Preisentwicklung pro Jahr<div class="unit"><input data-k="vdb_idx" inputmode="decimal"><span>%</span></div></label>
+        <label>Fläche ähnlich ±<div class="unit"><input data-k="vdb_fl" inputmode="decimal"><span>%</span></div></label>
+        <label>Nicht älter als<div class="unit"><input data-k="vdb_jahre" inputmode="numeric"><span>Jahre</span></div></label>
+        <label>Nur gleiche PLZ<select data-k="vdb_plz" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label>
+      </div>
+      <div class="actions" style="display:none"><button class="btn pri" id="vd_use">Passende übernehmen</button></div>
+      <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+</div></div>
+
 <!-- SPEICHERN -->
 <details class="fold" id="f-save"><summary>Speichern, Laden & Export</summary>
 <section class="tab" id="t-speichern">
@@ -611,6 +623,7 @@ function setState(s){s=migrate(s||{});
   $$('[data-k]').forEach(e=>{const k=e.dataset.k;e.value=(s[k]!=null?s[k]:(DEF[k]??''));});
   if(s.q_art&&GND[s.q_art]&&s.objektart!==s.q_art){setK('objektart',s.q_art);setK('gnd',GND[s.q_art]);}
   vgl=Array.isArray(s.vgl)&&s.vgl.length?s.vgl.map(r=>({...r})):[blankV(),blankV(),blankV()];
+  sync(); // abgeleitete Felder (Fläche, Grundstück, Baujahr …) passend zu den heutigen Regeln neu setzen
   renderVgl(); calc(); renderKi&&renderKi();
 }
 function blankV(){return {on:true,typ:'kauf',bez:'',kp:'',fl:'',lage:'',zust:'',aus:'',zeit:''};}
@@ -655,6 +668,7 @@ $('#dovglin').onclick=()=>{
 function calc(){
   if(typeof refreshPills==='function')refreshPills();
   const S=getState(); const R={};
+  S.vglman='';S.vglbog=''; // nicht mehr sichtbar, zählt nicht
   const art=S.objektart;
   {const etw=S.q_art==='etw', haus=HAUS.includes(S.q_art);
    {const e=$('#lq_wfl_t'); if(e) e.textContent=flLabel(S.q_art);}
@@ -714,7 +728,7 @@ function calc(){
     (bwanp?row('Anpassung '+fN(bwanp*100,1)+' %',fE(flAns*brw*bwanp)):'')+
     row('Bodenwert',fE(bw),'tot');
 
-  // Vergleich
+  // Vergleich (die Tabelle „Vergleichsobjekte“ ist nicht mehr sichtbar und zählt nicht)
   const tr=$$('#vgl tbody tr');
   const vals=[];
   vgl.forEach((r,i)=>{
@@ -724,6 +738,7 @@ function calc(){
     const out=tr[i]&&tr[i].querySelector('[data-out]'); if(out) out.textContent=isFinite(q)?fN(q)+' €':'–';
     if(r.on&&isFinite(q)) vals.push(q);
   });
+  vals.length=0; // Tabelle nicht mehr sichtbar → zählt nicht (alte gespeicherte Einträge würden sonst unbemerkt rechnen)
   let vf=NaN, vinfo='';
   if(vals.length){
     const srt=[...vals].sort((a,b)=>a-b);
@@ -1377,7 +1392,10 @@ $$('.pdf-btn').forEach(b=>b.onclick=savePdf);
 /* ---------- UI ---------- */
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);}catch(e){$('#io').value=t;showTab('speichern');toast('Kopieren nicht erlaubt – Text steht im Exportfeld');}}
-function showTab(t){if(t==='schnell'){goStep(1);return;}const sec=$('#t-'+t);if(!sec)return;const st=sec.closest('.step');if(st)goStep(+st.dataset.step,true);const f=sec.closest('details.fold');if(f)f.open=true;if(t==='speichern')renderSaves();if(t==='schnell')window.scrollTo({top:0,behavior:'smooth'});else setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),30);}
+function vdbOpen(on){const w=$('#vdbwrap');if(!w)return;w.hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)w.scrollTop=0;else calc();}
+$('#vdbclose').onclick=()=>vdbOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vdbwrap').hidden)vdbOpen(false);});
+function showTab(t){if(t==='schnell'){goStep(1);return;}if(t==='vdb'){vdbOpen(true);return;}const sec=$('#t-'+t);if(!sec)return;const st=sec.closest('.step');if(st)goStep(+st.dataset.step,true);const f=sec.closest('details.fold');if(f)f.open=true;if(t==='speichern')renderSaves();if(t==='schnell')window.scrollTo({top:0,behavior:'smooth'});else setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),30);}
 $$('details.fold').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&d.id==='f-save')renderSaves();}));
 $('#save2').onclick=()=>$('#save').click();
 $('#copy2').onclick=()=>copy(reportText(),'Bericht kopiert');
@@ -1478,8 +1496,9 @@ function stepMarks(){const S=getState();
   const h4=panes[3].querySelector('.stephead');h4.appendChild(lastCard.querySelector('.grid'));h4.appendChild($('#s4res'));
   const kibtn=$('#kibtn');kibtn.classList.add('kib');h4.insertBefore(kibtn,h4.querySelector('.grid'));kibtn.style.margin='4px 0 18px';
   [...lastCard.querySelectorAll('input[type=hidden]')].forEach(i=>h4.appendChild(i));h4.appendChild($('#kiout'));
-  const vgBtns=goBar;vgBtns.querySelector('[data-go=bericht]')?.remove();vgBtns.style.margin='0 0 18px';panes[3].appendChild(vgBtns);
-  const fd=$('#f-detail');fd.querySelector('summary').innerHTML='Vergleich, eigene Verkäufe & Feinjustierung <small>jede Annahme anpassen</small>';panes[3].appendChild(fd);
+  goBar.style.display='none';
+  // Rechenwege & Feinjustierung: nicht mehr sichtbar (doppelt zu Schritt 4), die Felder bleiben für calc() im Dokument
+  const fd=$('#f-detail');fd.style.display='none';panes[3].appendChild(fd);
   // Schritt 5: Bericht + Speichern
   const rep=$('#t-bericht');const fb=$('#f-bericht');panes[4].appendChild(rep);fb.remove();rep.querySelector('.card h2').textContent='Kurzbericht';
   panes[4].querySelector('.stephead').remove();

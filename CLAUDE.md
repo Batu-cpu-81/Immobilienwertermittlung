@@ -21,6 +21,11 @@ Live: https://batu-cpu-81.github.io/Immobilienwertermittlung/ (GitHub Pages, Bra
 - 5 Schritte: **Objekt, Zustand, Lage & Extras, Marktwert, Bericht** (Array `STEPS`, aufgebaut in `buildWizard()`).
 - Auswahlfelder als Tasten: `<select class="pills">` (Tasten erzeugt `initPills()`).
   Mehrfachauswahl über `.chkgrp` (`initChk()`), der Wert steht kommagetrennt im zugehörigen Feld.
+- Schritt 4 zeigt nur: Preis je m², das Ergebnis mit Rechenweg (`#s4res`) und die verwendeten Verkäufe.
+  Der alte Bereich „Rechenwege & Feinjustierung“ (`#f-detail`) ist ausgeblendet, seine Felder bleiben
+  im Dokument, weil `calc()` sie nutzt. Die Tabelle „Vergleichsobjekte“, `vglman` und `vglbog` zählen
+  nicht mehr. Standardwerte: Wertspanne ±5 %, Verhandlungsspielraum 5 %, Rundung 1.000 €.
+- „Eigene Verkäufe“ ist eine eigene Seite (`#vdbwrap`), geöffnet über den Knopf oben bzw. `data-go="vdb"`.
 - Alle Eingabefelder haben `data-k`. `getState()` liest sie aus, `setState()` schreibt sie zurück,
   `calc()` rechnet alles neu. Neue Felder immer mit `data-k` anlegen, sonst werden sie nicht gespeichert.
 
@@ -35,8 +40,7 @@ Claude-Hinweise. Dort gilt:
 - Der Preis je m² kommt **automatisch aus den eigenen Verkäufen** (`vdbMatch()`: gleiche Objektart,
   Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre`, gleiche PLZ – ohne Treffer automatisch die
   Umgebung), zeitlich angepasst mit `vdb_idx` % pro Jahr. Oder der Makler trägt den Preis je m² selbst ein.
-- Rangfolge für den Vergleichsfaktor: eigene Vergleichsobjekte > manueller Wert > Feld
-  „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
+- Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
 - PDF per Blob-Download (`savePdf()`).
 - Eigene Verkäufe in `localStorage` mit Export/Import (`localDb()`).
 - `askPaste()`/`runKi()` bleiben im Code, die Knöpfe (`.kib`) sind in dieser Version ausgeblendet.
