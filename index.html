@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immobilienwertermittlung</title>
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#f5f7fa; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --field:#f9fafb;
+  --accent:#2563eb; --accent-soft:#eaf1fe; --gold:#b7791f; --warn:#c2410c; --ok:#15803d;
+  --v:#2563eb; --e:#b7791f; --s:#15803d;
+  --r:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1318;--card:#171c23;--ink:#eef1f5;--muted:#9aa3ae;--line:#2a313a;--field:#1d232b;--accent:#6ea0ff;--accent-soft:#1c2840;--gold:#e0b25e;--warn:#f0906c;--ok:#6fcf8f;--v:#6ea0ff;--e:#e0b25e;--s:#6fcf8f;--shadow:none}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:22px 28px 0;max-width:1280px;margin:0 auto}
+header h1{margin:0;font-size:24px;font-weight:750;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+nav{max-width:1280px;margin:16px auto 0;padding:0 28px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 11px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+nav button .n{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11.5px;text-align:center;margin-right:6px}
+nav button.on .n{background:var(--accent);color:var(--card)}
+main{max-width:1280px;margin:0 auto;padding:22px 28px 60px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media (max-width:960px){main{grid-template-columns:1fr}aside{position:static!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 26px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.card h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 18px}
+label{display:block;font-size:13px;color:#374151;font-weight:600}
+@media (prefers-color-scheme:dark){label{color:var(--muted)}}
+label small{font-weight:400;opacity:.85}
+input,select,textarea{width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:14.5px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--card)}
+.unit{position:relative}
+.unit input{padding-right:52px}
+.unit span{position:absolute;right:12px;bottom:12px;font-size:12.5px;color:var(--muted);pointer-events:none}
+.tab{display:block}
+select.pills{display:none}
+.pillrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pillrow button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:500;line-height:1.2;cursor:pointer;min-height:40px;transition:background .12s,border-color .12s}
+.pillrow button:hover{border-color:var(--accent)}
+.pillrow button.on{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.pillrow button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#t-schnell>.card{margin-bottom:0;border-radius:0;border-bottom-width:0;padding-top:16px;padding-bottom:16px}
+#t-schnell>.card.m-first{border-radius:var(--r) var(--r) 0 0;padding-top:20px}
+#t-schnell>.card.m-last{border-radius:0 0 var(--r) var(--r);border-bottom-width:1px;margin-bottom:18px;padding-bottom:20px}
+#t-schnell>.card:not(.m-first) h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+#t-schnell>.card:not(.m-first){border-top:1px dashed var(--line)}
+details.fold{margin-bottom:14px}
+details.fold>summary{list-style:none;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 20px;font-weight:600;font-size:15.5px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:'▸';color:var(--accent);display:inline-block;transition:transform .15s}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary small{font-weight:400;color:var(--muted);font-size:12.5px}
+details.fold>summary:hover{border-color:var(--accent)}
+details.fold[open]>summary{margin-bottom:14px}
+header{padding-bottom:18px}
+@media (prefers-reduced-motion:reduce){details.fold>summary::before{transition:none}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{margin:0;padding:6px 7px;font-size:13.5px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc{margin-top:16px;border-top:1px solid var(--line)}
+.calc .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.calc .row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc .row.sub{color:var(--muted);font-size:13px;padding-left:12px}
+.calc .row.tot{border-bottom:0;border-top:2px solid var(--ink);font-weight:700;font-size:15.5px;padding-top:9px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.x{border:0;background:none;color:var(--muted);padding:4px 6px}
+.btn.x:hover{color:var(--warn)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+aside{position:sticky;top:16px}
+aside .card{padding:18px}
+.mw{font-size:34px;color:var(--accent);font-weight:700;letter-spacing:-.02em;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.mwl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.span{color:var(--muted);font-size:13.5px;margin-top:2px}
+.meth{margin-top:14px}
+.meth .m{display:grid;grid-template-columns:86px 1fr;gap:4px 10px;align-items:center;margin-bottom:9px;font-size:13px}
+.meth .bar{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.meth .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.meth .val{grid-column:2;font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600}
+.meth .val em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.kpi{background:var(--bg);border-radius:7px;padding:8px 10px}
+.kpi b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.offer{margin-top:14px;padding:14px;border-radius:12px;background:var(--accent-soft)}
+.offer b{font-size:19px;font-variant-numeric:tabular-nums}
+.warnbox{border-left:3px solid var(--warn);background:var(--bg);padding:9px 12px;font-size:13px;margin-top:12px;border-radius:0 6px 6px 0}
+.warnbox:empty{display:none}
+.note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.report{font-size:14px}
+.report h2{font-size:20px;margin:0}
+.report h4{margin:20px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.report table td{padding:5px 4px}
+.report .big{font-size:26px;font-weight:700}
+.savelist .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.savelist .it small{color:var(--muted);display:block}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 16px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.chk{width:auto;margin:0}
+.btyr{margin-top:6px;max-width:200px}
+.chkgrp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chkgrp button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:500;line-height:1.2;cursor:pointer;min-height:40px}
+.chkgrp button.on{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.chkgrp button.on::before{content:'✓ '}
+.aiin{width:76px;text-align:right;margin:0;padding:4px 6px;font-size:13px}
+.aitxt{margin:0;padding:4px 6px;font-size:13px;min-width:120px}
+#vdb table td,#vdb table th{font-size:13px}
+.steps{display:flex;gap:6px;margin:0 0 18px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow-x:auto;position:sticky;top:8px;z-index:5}
+.steps button{flex:1 1 0;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:10px 12px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.steps button .n{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:var(--line);color:var(--ink);font-size:12.5px}
+.steps button.done .n{background:var(--ok);color:#fff}
+.steps button.done .n::after{content:'✓'}.steps button.done .n span{display:none}
+.steps button.on{background:var(--accent-soft);color:var(--accent)}
+.steps button.on .n{background:var(--accent);color:#fff}
+.step{display:none}.step.on{display:block;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step.on{animation:none}}
+.stephead h2{font-size:22px!important;margin:0 0 4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin:4px 0 24px}
+.stepnav .btn{padding:12px 22px;font-size:15px}
+.req::after{content:' *';color:var(--warn)}
+.more{margin-top:18px}.more>summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px;list-style:none}
+.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:'+ '}.more[open]>summary::before{content:'− '}
+.more>.grid{margin-top:16px}
+#mini{display:none}
+@media (max-width:960px){
+  #mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(16,24,40,.08)}
+  #mini b{font-size:20px;color:var(--accent)} #mini span{font-size:12px;color:var(--muted)}
+  body{padding-bottom:70px} .steps button .t{display:none} .steps button.on .t{display:inline}
+  header,main{padding-left:14px;padding-right:14px} .card{padding:18px 16px}
+}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .card{max-width:620px;width:100%;margin:0;max-height:90vh;overflow:auto}
+</style>
+</head>
+<body>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div><h1>Immobilienwertermittlung</h1>
+  <p>Markteinschätzung im Vergleichswertverfahren · in 5 Schritten zum Marktwert</p></div>
+  <button class="btn neu-btn">✕ Neue Bewertung</button>
+</header>
+<div id="mini"><div><span>Marktwert</span><br><b id="mini-mw">–</b></div><button class="btn sm pri" data-step-go="5">Bericht →</button></div>
+
+<main>
+<div>
+
+<!-- 1 OBJEKT -->
+<section class="tab on" id="t-schnell">
+  <div class="card m-first">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Objekt erfassen</h2><button class="btn sm neu-btn">✕ Neue Bewertung</button></div>
+    <p class="hint">Nur die wichtigsten Angaben eintragen – der Marktwert wird rein im Vergleichswertverfahren ermittelt. Feinjustieren kannst du bei Bedarf unten unter „Rechenwege & Feinjustierung“.</p>
+    <div class="grid">
+      <label>Adresse<input data-k="q_adresse" placeholder="Straße Nr., PLZ Ort"></label>
+      <label style="grid-column:1/-1">Objektart
+        <select data-k="q_art" class="pills">
+          <option value="etw">Eigentumswohnung</option><option value="efh">Einfamilienhaus</option><option value="zfh">Zweifamilienhaus</option><option value="bung">Bungalow</option><option value="rh">Doppelhaushälfte / Reihenendhaus</option><option value="rmh">Reihenmittelhaus</option>
+          <option value="mfh">Mehrfamilienhaus</option><option value="wgh">Wohn- & Geschäftshaus</option><option value="gew">Gewerbe / Halle / Büro</option>
+        </select></label>
+      <label>Wohn-/Nutzfläche<div class="unit"><input data-k="q_wfl" inputmode="decimal"><span>m²</span></div></label>
+      <label>Zimmer / Einheiten<input data-k="q_zimmer" inputmode="decimal" placeholder="z. B. 3"></label>
+      <label>Baujahr<input data-k="q_bj" inputmode="numeric"></label>
+      <label style="grid-column:span 2">Modernisierung
+        <select data-k="q_mod" class="pills"><option value="keine">keine</option><option value="mittel">teilweise</option><option value="ueberwiegend">überwiegend</option><option value="umfassend">kernsaniert</option></select></label>
+      <label style="grid-column:span 2">Zustand
+        <select data-k="q_zustand" class="pills"><option value="neuwertig">neuwertig</option><option value="gut">gut</option><option value="normal" selected>normal</option><option value="renovierungsbedürftig">renovierungsbedürftig</option><option value="sanierungsbedürftig">sanierungsbedürftig</option></select></label>
+      <label>Ausstattung
+        <select data-k="q_aus" class="pills"><option value="2">einfach</option><option value="3" selected>mittel</option><option value="4">gehoben</option><option value="5">sehr gehoben</option></select></label>
+      <label id="lq_gesch" style="grid-column:span 2">Geschosse / Keller
+        <select data-k="q_geschoss" class="pills"><option value="kg_eg">EG + Keller</option><option value="kg_eg_og">EG + OG + Keller</option><option value="eg">nur EG</option><option value="eg_og">EG + OG</option></select></label>
+      <label id="lq_dach">Dachgeschoss
+        <select data-k="q_dach" class="pills"><option value="aus">ausgebaut</option><option value="nicht">nicht ausgebaut</option><option value="flach">Flachdach</option></select></label>
+      <label style="grid-column:span 2">Dachform
+        <select data-k="q_dachform" class="pills"><option value="">k. A.</option><option value="Satteldach">Satteldach</option><option value="Walmdach">Walmdach</option><option value="Pultdach">Pultdach</option><option value="Flachdach">Flachdach</option><option value="sonstige">sonstige</option></select></label>
+      <label style="grid-column:span 2">Heizungsart
+        <select data-k="q_heizart" class="pills"><option value="">k. A.</option><option value="Gas">Gas</option><option value="Öl">Öl</option><option value="Wärmepumpe">Wärmepumpe</option><option value="Fernwärme">Fernwärme</option><option value="Pellets / Holz">Pellets / Holz</option><option value="Strom">Strom</option><option value="sonstige">sonstige</option></select></label>
+      <label>Energieeffizienzklasse<select data-k="q_ea"><option value="">k. A.</option><option value="nv">liegt nicht vor</option><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></label>
+      <label>Energiekennwert<div class="unit"><input data-k="q_ea_kwh" inputmode="decimal"><span>kWh/m²a</span></div></label>
+      <label>Lärmbelastung<select data-k="q_laerm" class="pills"><option value="">k. A.</option><option value="gering">gering</option><option value="mittel">mittel</option><option value="hoch">hoch</option></select></label>
+      <label style="grid-column:span 2">Vermietung
+        <select data-k="q_verm" class="pills"><option value="">k. A.</option><option value="frei">frei bei Übergabe</option><option value="vermietet">vermietet</option><option value="teilweise">teilweise vermietet</option></select></label>
+      <label id="lq_reserve" style="grid-column:span 2">Ausbau- / Bebauungsreserve
+        <select data-k="q_reserve" class="pills"><option value="">k. A.</option><option value="keine">keine</option><option value="DG ausbaubar">Dachgeschoss ausbaubar</option><option value="Anbau / Aufstockung möglich">Anbau / Aufstockung möglich</option></select></label>
+      <label style="grid-column:1/-1">Rechte & Lasten (Grundbuch / Baulasten) <small>– mehrere möglich</small><input type="hidden" data-k="q_lasten"><div class="chkgrp" data-for="q_lasten" data-opts="keine|Wohnrecht|Nießbrauch|Wegerecht / Fahrrecht|Leitungsrecht|Baulast|Vorkaufsrecht"></div></label>
+      <label style="grid-column:1/-1">Extras <small>– mehrere möglich</small><input type="hidden" data-k="q_ext"><div class="chkgrp" data-for="q_ext" data-opts="PV-Anlage|Einbauküche|Garage|Carport|Keller|Hobbyraum / Nutzfläche|Garten|Kamin"></div></label>
+      <label>Denkmalschutz
+        <select data-k="q_denkmal" class="pills"><option value="">k. A.</option><option value="ja">ja</option><option value="nein">nein</option></select></label>
+      <label>Lage (Mikrolage)
+        <select data-k="q_lage" class="pills"><option value="einfach">einfach</option><option value="mittel" selected>mittel</option><option value="gut">gut</option><option value="sehr gut">sehr gut</option></select></label>
+      <label><span id="lq_grund_t">Grundstücksfläche</span><div class="unit"><input data-k="q_grund" inputmode="decimal"><span>m²</span></div><small id="lq_grund_info"></small></label>
+      <label id="lq_mea">Miteigentumsanteil (MEA)
+        <div style="display:flex;gap:6px"><input data-k="q_mea" inputmode="decimal" placeholder="z. B. 14" style="flex:1;min-width:0"><select data-k="q_mea_n" style="width:auto"><option value="1000">/1.000</option><option value="10000">/10.000</option><option value="100">/100</option></select></div></label>
+      <label style="grid-column:span 2">Stellplatz-Situation
+        <select data-k="q_stp_sit" class="pills"><option value="">k. A.</option><option value="vorhanden">inklusive</option><option value="kauf">dazukaufbar</option><option value="miete">mietbar</option><option value="keiner">keiner</option></select></label>
+      <label>Anzahl Stellplätze / Garagen<input data-k="q_stp" inputmode="decimal" placeholder="0"></label>
+      <label>Balkon / Terrasse
+        <select data-k="q_balk" class="pills"><option value="">k. A.</option><option value="ja">ja</option><option value="nein">nein</option></select></label>
+      <label id="lq_balk_n">Wie viele Balkone / Terrassen?<input data-k="q_balk_n" inputmode="numeric" placeholder="1"></label>
+      <label id="lq_balk_m">Fläche gesamt <small>(optional)</small><div class="unit"><input data-k="q_balkon" inputmode="decimal" placeholder="0"><span>m²</span></div></label>
+      <label>Ist-Kaltmiete <small>(falls vermietet)</small><div class="unit"><input data-k="q_miete" inputmode="decimal"><span>€/Mon.</span></div></label>
+      <label style="grid-column:1/-1">Besonderheiten <small>(alles, was sonst noch wichtig ist)</small><input data-k="q_extras"></label>
+    </div>
+  </div>
+
+  <div class="card" id="etwcard">
+    <h2>Details Eigentumswohnung <small style="font-weight:400;color:var(--muted);font-size:13px">alles optional</small></h2>
+    <p class="hint">Trag ein, was du weißt. Leere Felder sind kein Problem: Für fehlende Unterlagen wie Energieausweis oder Teilungserklärung setzt Claude übliche Werte für Baujahr und Zustand an und nennt das im Kurzbericht als Annahme.</p>
+    <h3>Lage im Haus</h3>
+    <div class="grid">
+      <label>Etage<select data-k="q_etage" class="pills"><option value="">k. A.</option><option value="Souterrain">Souterrain</option><option value="Erdgeschoss">EG</option><option value="Obergeschoss">OG</option><option value="Dachgeschoss">DG</option><option value="Penthouse">Penthouse</option></select></label>
+      <label>Aufzug<select data-k="q_aufzug" class="pills"><option value="">k. A.</option><option value="ja">ja</option><option value="nein">nein</option></select></label>
+      <label>Ausrichtung Wohnräume<select data-k="q_ausr" class="pills"><option value="">k. A.</option><option value="Süd">Süd</option><option value="West">West</option><option value="Ost">Ost</option><option value="Nord">Nord</option><option value="mehrseitig">mehrseitig</option></select></label>
+    </div>
+    <h3>Teilungserklärung</h3>
+    <div class="grid">
+      <label style="grid-column:span 2">Sondernutzungsrechte <small>(z. B. Gartenanteil 40 m², Kellerraum, TG-Stellplatz)</small><input data-k="q_snr" placeholder="keine"></label>
+      <label>Teilungserklärung geprüft<select data-k="q_te" class="pills"><option value="">noch nicht geprüft</option><option value="ja">geprüft</option><option value="nv">liegt nicht vor</option></select></label>
+    </div>
+    <h3>Unterlagen & Kosten</h3>
+    <div class="grid">
+      <label>Hausgeld<div class="unit"><input data-k="q_hausgeld" inputmode="decimal"><span>€/Mon.</span></div></label>
+      <label>Erhaltungsrücklage gesamt<div class="unit"><input data-k="q_rl_ges" inputmode="decimal"><span>€</span></div></label>
+      <label>davon Anteil Wohnung<div class="unit"><input data-k="q_rl_ant" inputmode="decimal"><span>€</span></div></label>
+      <label>Gewährleistung Bauträger bis<input data-k="q_gew" type="date"></label>
+      <label>Bekannte Mängel<select data-k="q_maengel" class="pills"><option value="">k. A.</option><option value="keine">keine</option><option value="gering">geringfügig</option><option value="erheblich">erheblich</option></select></label>
+    </div>
+    <h3>Plausibilitätsanker</h3>
+    <div class="grid">
+      <label>Ursprünglicher Kaufpreis <small>(z. B. Bauträger)</small><div class="unit"><input data-k="q_erstpreis" inputmode="decimal"><span>€</span></div></label>
+      <label>Jahr des Kaufs<input data-k="q_erstjahr" inputmode="numeric" placeholder="z. B. 2023"></label>
+    </div>
+    <div class="calc" id="c-erst"></div>
+  </div>
+
+  <div class="card" id="grdcard">
+    <h2>Grundstücksgröße</h2>
+    <p class="hint">Der Vergleichspreis je m² Wohnfläche gilt für ein Haus mit ortsüblichem Grundstück. Mehr- oder Minderfläche rechnet das Tool getrennt über den Bodenwert an (anteilig, als Gartenland typisch 25–50 % des Bodenrichtwerts). Eine separat bebaubare Teilfläche zählt zum vollen Bodenrichtwert.</p>
+    <div class="grid">
+      <label>Ortsübliche Grundstücksgröße <small>(leer = Standard)</small><div class="unit"><input data-k="q_gr_ueb" inputmode="decimal"><span>m²</span></div></label>
+      <label>davon separat bebaubar<div class="unit"><input data-k="q_gr_sep" inputmode="decimal" placeholder="0"><span>m²</span></div></label>
+      <label>Ansatz Mehr-/Minderfläche<div class="unit"><input data-k="q_gr_pct" inputmode="decimal"><span>% BRW</span></div></label>
+    </div>
+    <div class="calc" id="c-grd"></div>
+  </div>
+
+  <div class="card" id="modcard">
+    <h2>Zustand & Modernisierung</h2>
+    <p class="hint">Je Bauteil auswählen und das Jahr eintragen (Einbau bzw. letzte Sanierung). Wer ein Jahr einträgt, setzt das Bauteil automatisch auf „saniert“. Bauteile, die in den letzten 10 Jahren saniert wurden, zählen voll, solche von vor 11–20 Jahren zur Hälfte. Daraus ergibt sich der Modernisierungsgrad für den Vergleich. Sobald hier etwas ausgewählt ist, ersetzt das die pauschale Auswahl „Modernisierung“ oben.</p>
+    <div class="grid" id="btgrid"></div>
+    <div class="grid" style="margin-top:12px">
+      <label>Offener Sanierungsbedarf <small>(optional, wird abgezogen)</small><div class="unit"><input data-k="b_stau" inputmode="decimal" placeholder="0"><span>€</span></div></label>
+    </div>
+    <div class="calc" id="c-mod"></div>
+  </div>
+
+  <div class="card m-last">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>Marktdaten</h2>
+      <button class="btn pri kib" id="kibtn" style="display:none">✦ Marktdaten & Vergleich von Claude erstellen</button>
+    </div>
+    <p class="hint">Diese Werte bestimmen das Ergebnis am stärksten. Claude kann sie aus Adresse und Objektdaten schätzen – prüfe sie mit BORIS, Grundstücksmarktbericht und echten Vergleichsobjekten (unten unter „Rechenwege & Feinjustierung“).</p>
+    <div class="grid">
+      <label>Marktpreis für dieses Objekt<div class="unit"><input data-k="m_qm" inputmode="decimal"><span>€/m²</span></div></label>
+      <label>Bodenrichtwert<div class="unit"><input data-k="m_brw" inputmode="decimal"><span>€/m²</span></div></label>
+      <label>Quelle Bodenrichtwert
+        <select data-k="q_brw_quelle"><option value="ki">Schätzung von Claude</option><option value="boris">aus BORIS-BW übernommen</option><option value="ga">vom Gutachterausschuss</option></select></label>
+                        <label>Wert je Stellplatz/Garage<div class="unit"><input data-k="m_stpw" inputmode="decimal"><span>€</span></div></label>
+          </div>
+    <input type="hidden" data-k="ki_txt"><input type="hidden" data-k="m_swf_man"><input type="hidden" data-k="m_miete"><input type="hidden" data-k="m_lz"><input type="hidden" data-k="m_swf"><input type="hidden" data-k="m_stpm">
+    <div id="kiout"></div>
+  </div>
+  <div class="actions" style="margin:-4px 0 18px"><button class="btn" data-go="vdb">Eigene Verkäufe →</button><button class="btn" data-go="vergleich">Echte Vergleichsobjekte ergänzen →</button><button class="btn" data-go="bericht">Kurzbericht ansehen →</button></div>
+</section>
+
+<details class="fold" id="f-detail"><summary>Rechenwege & Feinjustierung <small>Objekt & Boden · Vergleichswert · Spanne & Angebotspreis</small></summary>
+<section class="tab" id="t-objekt">
+  <div class="card">
+    <h2>Objektdaten</h2>
+    <p class="hint">Grunddaten des Bewertungsobjekts.</p>
+    <div class="grid">
+      <label>Objektbezeichnung<input data-k="bez" placeholder="z. B. ETW 3 Zi., 2. OG"></label>
+      <label>Adresse<input data-k="adresse" placeholder="Straße, PLZ Ort"></label>
+      <label>Eigentümer / Auftraggeber<input data-k="auftraggeber"></label>
+      <label>Bewertungsstichtag<input data-k="stichtag" type="date"></label>
+      <label>Objektart
+        <select data-k="objektart" id="objektart">
+          <option value="etw">Eigentumswohnung</option>
+          <option value="efh">Einfamilienhaus</option>
+          <option value="zfh">Zweifamilienhaus</option>
+          <option value="bung">Bungalow</option>
+          <option value="rh">Doppelhaushälfte / Reihenendhaus</option>
+          <option value="rmh">Reihenmittelhaus</option>
+          <option value="mfh">Mehrfamilienhaus</option>
+          <option value="wgh">Wohn- & Geschäftshaus</option>
+          <option value="gew">Gewerbe / Halle / Büro</option>
+        </select></label>
+      <label>Wohn-/Nutzfläche<div class="unit"><input data-k="wfl" inputmode="decimal"><span>m²</span></div></label>
+      <label>Anzahl Einheiten<input data-k="einheiten" inputmode="decimal" placeholder="1"></label>
+      <label>Zustand
+        <select data-k="zustand">
+          <option>neuwertig</option><option>gut</option><option selected>normal</option><option>renovierungsbedürftig</option><option>sanierungsbedürftig</option>
+        </select></label>
+    </div>
+
+    <div style="display:none"><h3>Alter & Restnutzungsdauer</h3>
+    <div class="grid">
+      <label>Baujahr<input data-k="baujahr" inputmode="numeric"></label>
+      <label>Fiktives Baujahr <small>(nach Modernisierung, optional)</small><input data-k="fiktivbj" inputmode="numeric"></label>
+      <label>Gesamtnutzungsdauer<div class="unit"><input data-k="gnd" inputmode="numeric"><span>Jahre</span></div></label>
+      <label>Restnutzungsdauer manuell <small>(optional)</small><div class="unit"><input data-k="rndman" inputmode="numeric"><span>Jahre</span></div></label>
+    </div>
+    <div class="calc" id="c-rnd"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Bodenwert</h2>
+    <p class="hint">Bodenrichtwert aus BORIS bzw. vom Gutachterausschuss. Bei Eigentumswohnungen den Miteigentumsanteil eintragen – dann wird die anteilige Fläche angesetzt.</p>
+    <div class="grid">
+      <label>Grundstücksfläche<div class="unit"><input data-k="grund" inputmode="decimal"><span>m²</span></div></label>
+      <label>Miteigentumsanteil <small>(nur ETW)</small><div class="unit"><input data-k="mea" inputmode="decimal" placeholder="0"><span>/1.000</span></div></label>
+      <label>Bodenrichtwert<div class="unit"><input data-k="brw" inputmode="decimal"><span>€/m²</span></div></label>
+      <label>Anpassung Lage/GFZ/Zuschnitt<div class="unit"><input data-k="bwanp" inputmode="decimal" placeholder="0"><span>%</span></div></label>
+    </div>
+    <div class="calc" id="c-boden"></div>
+  </div>
+</section>
+
+<!-- 2 VERGLEICH -->
+<section class="tab" id="t-vergleich">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>Vergleichswertverfahren</h2>
+      <button class="btn pri kib" style="display:none">✦ Vergleich von Claude erstellen</button>
+    </div>
+    <p class="hint">Claude leitet den Vergleichsfaktor automatisch ab: Ausgangspunkt ist das typische Preisniveau vergleichbarer Objekte am Ort, angepasst über Zu-/Abschläge für Lage, Alter, Zustand, Ausstattung und Größe des Bewertungsobjekts. Du musst hier nichts eintragen.</p>
+    <div id="autovgl"></div>
+    <div class="calc" id="c-vgl"></div>
+    <details id="manvgl" style="margin-top:18px">
+      <summary style="cursor:pointer;font-weight:600;font-size:14px">Eigene Vergleichsobjekte & Feinjustierung (optional)</summary>
+      <p class="hint" style="margin-top:8px">Echte Kaufpreise oder Inserate, die du eingibst (oder die ich dir im Chat recherchiere), ersetzen Claudes Ableitung. Zu-/Abschlag positiv, wenn das Bewertungsobjekt <em>besser</em> ist.</p>
+      <div style="overflow-x:auto">
+      <table id="vgl">
+        <thead><tr><th style="width:26px"></th><th>Vergleichsobjekt</th><th>Art</th><th class="num">Kaufpreis €</th><th class="num">Fläche m²</th><th class="num">Lage %</th><th class="num">Zustand %</th><th class="num">Ausstatt. %</th><th class="num">Zeit %</th><th class="num">€/m² angepasst</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <div class="actions"><button class="btn sm" id="addvgl">+ Vergleichsobjekt</button><button class="btn sm" id="showimp">Liste einfügen</button></div>
+      <div id="impbox" style="display:none;margin-top:12px">
+        <label>Eine Zeile je Objekt: <b>Bezeichnung; Preis; Fläche; Kauf/Angebot</b> – Semikolon oder Tab getrennt
+        <textarea id="vglin" rows="5" placeholder="3-Zi-ETW Bj. 1994, Innenstadt; 289000; 74; Angebot"></textarea></label>
+        <div class="actions"><button class="btn sm pri" id="dovglin">Übernehmen</button><label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="chk" id="vglrepl"> bestehende Zeilen ersetzen</label></div>
+      </div>
+      <h3>Ansatz</h3>
+      <div class="grid">
+        <label>Abschlag auf Angebotspreise<div class="unit"><input data-k="vglab" inputmode="decimal"><span>%</span></div></label>
+        <label>Mittelwert-Methode
+          <select data-k="vglmeth"><option value="mean">Arithmetisches Mittel</option><option value="median">Median (robust gegen Ausreißer)</option></select></label>
+        <label>Vergleichsfaktor manuell <small>(überschreibt)</small><div class="unit"><input data-k="vglman" inputmode="decimal"><span>€/m²</span></div></label>
+        <label>Stellplatz/Garage zusätzlich<div class="unit"><input data-k="vglstp" inputmode="decimal" placeholder="0"><span>€</span></div></label>
+        <label>Besondere objektspez. Merkmale<div class="unit"><input data-k="vglbog" inputmode="decimal" placeholder="0"><span>€</span></div></label>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="tab" id="t-vdb">
+  <div class="card">
+    <h2>Eigene Verkäufe <small style="font-weight:400;color:var(--muted);font-size:13px">Vergleichsdatenbank</small></h2>
+    <p class="hint">Hier sammelst du echte Kaufpreise aus euren Verkäufen. Sie sind online gespeichert, auf jedem Gerät verfügbar und schlagen jede Schätzung. Mit „Passende übernehmen“ landen Verkäufe derselben Objektart mit ähnlicher Fläche als Vergleichsobjekte in der Berechnung. Ältere Verkäufe werden über die Preisentwicklung automatisch auf heute angepasst.</p>
+    <div id="vdbstate" class="hint"></div>
+    <div id="vdbbody" style="display:none">
+      <h3>Verkauf erfassen</h3>
+      <div class="grid">
+        <label>Adresse / Bezeichnung<input id="vd_adr" placeholder="Straße Nr., PLZ Ort"></label>
+        <label>Objektart<select id="vd_art"></select></label>
+        <label>Wohn-/Nutzfläche<div class="unit"><input id="vd_wfl" inputmode="decimal"><span>m²</span></div></label>
+        <label>Kaufpreis <small>(ohne Stellplatz)</small><div class="unit"><input id="vd_kp" inputmode="decimal"><span>€</span></div></label>
+        <label>Verkauft im<input id="vd_dat" type="month"></label>
+        <label>Baujahr<input id="vd_bj" inputmode="numeric"></label>
+        <label>Zustand<select id="vd_zu"><option>neuwertig</option><option>gut</option><option selected>normal</option><option>renovierungsbedürftig</option><option>sanierungsbedürftig</option></select></label>
+        <label>Notiz<input id="vd_not" placeholder="z. B. Garage, großer Garten"></label>
+      </div>
+      <div class="actions"><button class="btn pri" id="vd_add">+ Verkauf speichern</button><button class="btn" id="vd_fromobj">Aktuelles Objekt übernehmen</button></div>
+      <h3>Übernahme in den Vergleich</h3>
+      <div class="grid">
+        <label>Preisentwicklung pro Jahr<div class="unit"><input data-k="vdb_idx" inputmode="decimal"><span>%</span></div></label>
+        <label>Fläche ähnlich ±<div class="unit"><input data-k="vdb_fl" inputmode="decimal"><span>%</span></div></label>
+        <label>Nicht älter als<div class="unit"><input data-k="vdb_jahre" inputmode="numeric"><span>Jahre</span></div></label>
+        <label>Nur gleiche PLZ<select data-k="vdb_plz" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label>
+      </div>
+      <div class="actions"><button class="btn pri" id="vd_use">Passende übernehmen</button></div>
+      <div id="vdbio" style="display:none" class="warnbox">Die Verkäufe sind nur in diesem Browser gespeichert. Für Sicherung oder ein anderes Gerät exportieren und dort importieren.
+        <div class="actions" style="margin-top:8px"><button class="btn sm" id="vd_exp">Verkäufe exportieren</button><label class="btn sm" style="margin:0">Verkäufe importieren<input type="file" id="vd_imp" accept=".json,application/json" style="display:none"></label></div></div>
+      <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ERTRAG -->
+<section class="tab" id="t-ertrag" style="display:none">
+  <div class="card">
+    <h2>Ertragswertverfahren</h2>
+    <p class="hint">Allgemeines Ertragswertverfahren (§§ 27–34 ImmoWertV). Marktübliche Nettokaltmiete ansetzen, nicht zwingend die Ist-Miete.</p>
+    <h3>Rohertrag</h3>
+    <div class="grid">
+      <label>Wohnfläche vermietbar <small>(leer = Objektfläche)</small><div class="unit"><input data-k="e_wfl" inputmode="decimal"><span>m²</span></div></label>
+      <label>Miete Wohnen<div class="unit"><input data-k="e_mw" inputmode="decimal"><span>€/m²</span></div></label>
+      <label>Gewerbefläche<div class="unit"><input data-k="e_gfl" inputmode="decimal" placeholder="0"><span>m²</span></div></label>
+      <label>Miete Gewerbe<div class="unit"><input data-k="e_mg" inputmode="decimal" placeholder="0"><span>€/m²</span></div></label>
+      <label>Stellplätze/Garagen<input data-k="e_stp" inputmode="decimal" placeholder="0"></label>
+      <label>Miete je Stellplatz<div class="unit"><input data-k="e_mstp" inputmode="decimal" placeholder="0"><span>€/Mon.</span></div></label>
+      <label>Ist-Jahresmiete <small>(nur Info)</small><div class="unit"><input data-k="e_ist" inputmode="decimal"><span>€/Jahr</span></div></label>
+    </div>
+    <h3>Bewirtschaftungskosten <span class="pill">Richtwerte – bitte aktuelle Werte prüfen</span></h3>
+    <div class="grid">
+      <label>Verwaltung je Wohneinheit<div class="unit"><input data-k="e_vw" inputmode="decimal"><span>€/Jahr</span></div></label>
+      <label>Verwaltung Gewerbe<div class="unit"><input data-k="e_vg" inputmode="decimal"><span>% RoE</span></div></label>
+      <label>Instandhaltung<div class="unit"><input data-k="e_ih" inputmode="decimal"><span>€/m²·J</span></div></label>
+      <label>Instandhaltung je Stellplatz<div class="unit"><input data-k="e_ihs" inputmode="decimal"><span>€/Jahr</span></div></label>
+      <label>Mietausfallwagnis Wohnen<div class="unit"><input data-k="e_maw" inputmode="decimal"><span>%</span></div></label>
+      <label>Mietausfallwagnis Gewerbe<div class="unit"><input data-k="e_mag" inputmode="decimal"><span>%</span></div></label>
+      <label>Nicht umlagefähige Betriebskosten<div class="unit"><input data-k="e_bk" inputmode="decimal" placeholder="0"><span>€/Jahr</span></div></label>
+    </div>
+    <h3>Kapitalisierung & Marktanpassung</h3>
+    <div class="grid">
+      <label>Liegenschaftszinssatz<div class="unit"><input data-k="e_lz" inputmode="decimal"><span>%</span></div></label>
+      <label>Marktanpassung<div class="unit"><input data-k="e_ma" inputmode="decimal" placeholder="0"><span>%</span></div></label>
+      <label>Besondere objektspez. Merkmale<div class="unit"><input data-k="e_bog" inputmode="decimal" placeholder="0"><span>€</span></div></label>
+    </div>
+    <div class="calc" id="c-ertrag"></div>
+    <div class="warnbox" id="w-ertrag"></div>
+  </div>
+</section>
+
+<!-- 4 SACH -->
+<section class="tab" id="t-sach" style="display:none">
+  <div class="card">
+    <h2>Sachwertverfahren</h2>
+    <p class="hint">§§ 35–39 ImmoWertV mit Normalherstellungskosten 2010 (inkl. Baunebenkosten), hochgerechnet über den Baupreisindex. Lineare Alterswertminderung.</p>
+    <h3>Herstellungskosten</h3>
+    <div class="grid">
+      <label>NHK 2010 (Gebäudeart/Standard)<div class="unit"><input data-k="s_nhk" inputmode="decimal"><span>€/m² BGF</span></div></label>
+      <label>Brutto-Grundfläche<div class="unit"><input data-k="s_bgf" inputmode="decimal"><span>m²</span></div></label>
+      <label>Baupreisindex-Faktor <small>(Stichtag/2010)</small><input data-k="s_idx" inputmode="decimal"></label>
+      <label>Regionalfaktor<input data-k="s_reg" inputmode="decimal"></label>
+      <label>Besondere Bauteile <small>(Gauben, Balkone …)</small><div class="unit"><input data-k="s_bt" inputmode="decimal" placeholder="0"><span>€</span></div></label>
+      <label>Außenanlagen<div class="unit"><input data-k="s_aa" inputmode="decimal"><span>%</span></div></label>
+    </div>
+    <div class="actions"><button class="btn sm" id="bgfest">BGF schätzen aus Wohnfläche (× 1,55)</button></div>
+    <h3>Marktanpassung</h3>
+    <div class="grid">
+      <label>Sachwertfaktor <small>(Gutachterausschuss)</small><input data-k="s_swf" inputmode="decimal"></label>
+      <label>Besondere objektspez. Merkmale<div class="unit"><input data-k="s_bog" inputmode="decimal" placeholder="0"><span>€</span></div></label>
+    </div>
+    <div class="calc" id="c-sach"></div>
+  </div>
+</section>
+
+<!-- 5 ERGEBNIS -->
+<section class="tab" id="t-ergebnis">
+  <div class="card">
+    <h2>Spanne & Angebotspreis</h2>
+    <p class="hint">Der Marktwert ist der Vergleichswert. Hier legst du Wertspanne, Verhandlungsspielraum und Rundung fest.</p>
+    <div class="grid" style="display:none">
+      <label>Gewichtung
+        <select data-k="g_auto"><option value="1">Automatisch</option><option value="0">Manuell</option></select></label>
+      <label>Gewicht Vergleichswert<div class="unit"><input data-k="g_v" inputmode="decimal"><span>%</span></div></label>
+      <label>Gewicht Ertragswert<div class="unit"><input data-k="g_e" inputmode="decimal"><span>%</span></div></label>
+      <label>Gewicht Sachwert<div class="unit"><input data-k="g_s" inputmode="decimal"><span>%</span></div></label>
+    </div>
+    <div class="actions" style="display:none"><button class="btn sm" id="stdw">Standard für Objektart</button></div>
+    <div class="grid">
+      <label>Wertspanne ±<div class="unit"><input data-k="spanne" inputmode="decimal"><span>%</span></div></label>
+      <label>Verhandlungsspielraum<div class="unit"><input data-k="vhs" inputmode="decimal"><span>%</span></div></label>
+      <label>Rundung
+        <select data-k="rund"><option value="1000">auf 1.000 €</option><option value="5000">auf 5.000 €</option><option value="10000">auf 10.000 €</option></select></label>
+    </div>
+    <div class="calc" id="c-erg"></div>
+  </div>
+</section>
+
+</details>
+
+<!-- 6 BERICHT -->
+<details class="fold" id="f-bericht"><summary>Kurzbericht <small>zum Kopieren für E-Mail, Exposé oder Eigentümergespräch</small></summary>
+<section class="tab" id="t-bericht">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>Kurzbericht</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri pdf-btn" style="display:none">⤓ PDF herunterladen</button><button class="btn" id="copyrep">Als Text kopieren</button></div>
+    </div>
+    <p class="hint">Als PDF zum Ausdrucken oder Versenden, oder als Text zum Einfügen in E-Mail und Exposé.</p>
+    <div class="report" id="report"></div>
+  </div>
+</section>
+
+</details>
+
+<!-- SPEICHERN -->
+<details class="fold" id="f-save"><summary>Speichern, Laden & Export</summary>
+<section class="tab" id="t-speichern">
+  <div class="card">
+    <h2>Bewertungen in diesem Browser</h2>
+    <p class="hint">Gespeichert lokal in diesem Browser. Für die Übertragung auf ein anderes Gerät den Export unten nutzen.</p>
+    <div class="actions" style="margin-top:0"><button class="btn pri" id="save">Aktuelle Bewertung speichern</button><button class="btn" id="neu">Neue Bewertung</button></div>
+    <div class="savelist" id="savelist"></div>
+  </div>
+  <div class="card">
+    <h2>Export / Import</h2>
+    <p class="hint">Export erzeugt einen Datensatz, den du kopieren und z. B. in der Objektakte ablegen kannst. Zum Import Datensatz einfügen und „Importieren“ klicken.</p>
+    <textarea id="io" rows="6" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px"></textarea>
+    <div class="actions"><button class="btn" id="exp">Exportieren & kopieren</button><button class="btn" id="imp">Importieren</button></div>
+  </div>
+</section>
+</details>
+
+</div>
+
+<aside>
+  <div class="card">
+    <div class="mwl">Marktwert (Schätzung)</div>
+    <div class="mw" id="s-mw">–</div>
+    <div class="span" id="s-span"></div>
+    <div class="meth" id="s-meth"></div>
+    <div class="kpis" id="s-kpi"></div>
+    <div class="offer" id="s-offer"></div>
+    <div class="warnbox" id="s-warn"></div>
+    <div class="actions"><button class="btn sm pri" id="save2">Speichern</button><button class="btn sm" id="copy2">Bericht kopieren</button><button class="btn sm pdf-btn" style="display:none">⤓ PDF</button><button class="btn sm" data-go="bericht">Bericht ansehen</button></div>
+    <p class="note">Markteinschätzung als Makler – kein Verkehrswertgutachten nach § 194 BauGB. Bodenrichtwerte und Vergleichspreise beim örtlichen Gutachterausschuss prüfen.</p>
+  </div>
+</aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const STORE='immo_wertermittlung_v1';
+const STANDALONE=!(window.claude&&window.claude.use);
+const DEF={
+  q_art:'etw', q_mea_n:'1000', q_brw_quelle:'ki', g_auto:'1', q_mod:'keine', q_zustand:'normal', q_aus:'3', q_lage:'mittel', m_lz:'2,5', m_swf:'1,0', q_gr_pct:'30', q_geschoss:'kg_eg', q_dach:'aus',
+  objektart:'etw', zustand:'normal', gnd:'80', stichtag:new Date().toISOString().slice(0,10),
+  vglmeth:'mean',
+  e_vw:'359', e_vg:'3', e_ih:'14', e_ihs:'106', e_maw:'2', e_mag:'4', e_lz:'3',
+  s_nhk:'', s_idx:'1,89', s_reg:'1,0', s_aa:'4', s_swf:'1,0',
+  g_v:'85', g_e:'15', g_s:'0', vglab:'10', vdb_idx:'2', vdb_fl:'30', vdb_jahre:'5', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
+};
+const STDW={etw:[85,15,0],efh:[70,0,30],zfh:[70,10,20],bung:[70,0,30],rh:[75,0,25],rmh:[75,0,25],mfh:[40,60,0],wgh:[25,75,0],gew:[20,80,0]};
+const GND={etw:80,efh:80,zfh:80,bung:80,rh:80,rmh:80,mfh:80,wgh:70,gew:50};
+const MEN={etw:'Eigentumswohnung',efh:'Einfamilienhaus',zfh:'Zweifamilienhaus',bung:'Bungalow',rh:'Doppelhaushälfte / Reihenendhaus',rmh:'Reihenmittelhaus',mfh:'Mehrfamilienhaus',wgh:'Wohn- & Geschäftshaus',gew:'Gewerbe'};
+const HAUS=['efh','zfh','bung','rh','rmh'];
+const GRUEB={efh:600,zfh:700,bung:700,rh:350,rmh:200};
+function swfV(a,brw){if(!HAUS.includes(a))return a==='gew'?0.9:1.0;let f=brw>=500?1.4:brw>=300?1.25:brw>=150?1.1:1.0;if(a==='zfh')f-=0.05;return f;}
+let vgl=[];
+let last={};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function num(s){
+  if(s==null) return 0; s=String(s).trim().replace(/\s|€|%/g,''); if(!s) return 0;
+  if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  const v=parseFloat(s); return isFinite(v)?v:0;
+}
+function has(s){return s!=null && String(s).trim()!=='';}
+const fE=(v,d=0)=>isFinite(v)?(Math.abs(v)<0.5?0:v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' €':'–';
+const fN=(v,d=0)=>isFinite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const fP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' %':'–';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function row(l,v,cls=''){return `<div class="row ${cls}"><span>${l}</span><span>${v}</span></div>`;}
+
+function getState(){const s={};$$('[data-k]').forEach(e=>s[e.dataset.k]=e.value);s.vgl=vgl.map(r=>({...r}));return s;}
+const MIG={q_mod:{gering:'mittel'},q_dachform:{'Krüppelwalmdach':'Walmdach','Zeltdach':'Walmdach','Mansarddach':'sonstige'},
+  q_heizart:{'Gas + Solarthermie':'Gas','Wärmepumpe + Photovoltaik':'Wärmepumpe','Hybrid (z. B. Gas + Wärmepumpe)':'sonstige','Nachtspeicher / Strom-Direktheizung':'Strom','Einzelöfen':'sonstige'},
+  q_etage:{'1. OG':'Obergeschoss','2. OG':'Obergeschoss','3. OG':'Obergeschoss','4. OG oder höher':'Obergeschoss'},
+  q_ausr:{'Südwest':'Süd','Südost':'Süd'}};
+function migrate(s){s={...s};for(const k in MIG){if(s[k]!=null&&MIG[k][s[k]]!=null)s[k]=MIG[k][s[k]];}
+  const y0=has(s.stichtag)?new Date(s.stichtag).getFullYear():new Date().getFullYear();
+  Object.keys(s).forEach(k=>{const m=k.match(/^b_(\w+)_st$/);if(!m)return;const v=s[k],jk='b_'+m[1]+'_jahr';
+    if(v==='voll')s[k]='san';else if(v==='alt'||v==='teil'){s[k]='san';if(!has(s[jk]))s[jk]=String(y0-15);}});
+  return s;}
+function setState(s){s=migrate(s||{});
+  $$('[data-k]').forEach(e=>{const k=e.dataset.k;e.value=(s[k]!=null?s[k]:(DEF[k]??''));});
+  if(s.q_art&&GND[s.q_art]&&s.objektart!==s.q_art){setK('objektart',s.q_art);setK('gnd',GND[s.q_art]);}
+  vgl=Array.isArray(s.vgl)&&s.vgl.length?s.vgl.map(r=>({...r})):[blankV(),blankV(),blankV()];
+  renderVgl(); calc(); renderKi&&renderKi();
+}
+function blankV(){return {on:true,typ:'kauf',bez:'',kp:'',fl:'',lage:'',zust:'',aus:'',zeit:''};}
+
+/* ---------- Vergleichstabelle ---------- */
+function renderVgl(){
+  const tb=$('#vgl tbody');
+  tb.innerHTML=vgl.map((r,i)=>`<tr data-i="${i}">
+    <td><input type="checkbox" class="chk" data-f="on" ${r.on?'checked':''} title="in Berechnung einbeziehen"></td>
+    <td><input data-f="bez" value="${esc(r.bez)}" placeholder="Objekt ${i+1}" style="min-width:150px"></td>
+    <td><select data-f="typ" style="margin:0;padding:6px;font-size:13px"><option value="kauf" ${r.typ!=='angebot'?'selected':''}>Kauf</option><option value="angebot" ${r.typ==='angebot'?'selected':''}>Angebot</option></select></td>
+    <td><input data-f="kp" value="${esc(r.kp)}" inputmode="decimal" style="text-align:right"></td>
+    <td><input data-f="fl" value="${esc(r.fl)}" inputmode="decimal" style="text-align:right;min-width:64px"></td>
+    <td><input data-f="lage" value="${esc(r.lage)}" inputmode="decimal" style="text-align:right;min-width:52px"></td>
+    <td><input data-f="zust" value="${esc(r.zust)}" inputmode="decimal" style="text-align:right;min-width:52px"></td>
+    <td><input data-f="aus" value="${esc(r.aus)}" inputmode="decimal" style="text-align:right;min-width:52px"></td>
+    <td><input data-f="zeit" value="${esc(r.zeit)}" inputmode="decimal" style="text-align:right;min-width:52px"></td>
+    <td class="num" data-out></td>
+    <td><button class="btn x" data-del title="entfernen">✕</button></td></tr>`).join('');
+}
+$('#vgl').addEventListener('input',e=>{
+  const tr=e.target.closest('tr[data-i]'); if(!tr) return; const f=e.target.dataset.f; if(!f) return;
+  vgl[+tr.dataset.i][f]=e.target.type==='checkbox'?e.target.checked:e.target.value; calc();
+});
+$('#vgl').addEventListener('click',e=>{
+  if(e.target.closest('[data-del]')){const i=+e.target.closest('tr').dataset.i;vgl.splice(i,1);if(!vgl.length)vgl.push(blankV());renderVgl();calc();}
+});
+$('#addvgl').onclick=()=>{vgl.push(blankV());renderVgl();calc();};
+$('#showimp').onclick=()=>{const b=$('#impbox');b.style.display=b.style.display==='none'?'':'none';};
+$('#dovglin').onclick=()=>{
+  const rows=$('#vglin').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const c=l.split(/\t|;/).map(x=>x.trim());
+    const t=(c[3]||'').toLowerCase();
+    return {...blankV(),bez:c[0]||'',kp:c[1]||'',fl:c[2]||'',typ:t.startsWith('k')?'kauf':(t?'angebot':'angebot')};
+  }).filter(r=>num(r.kp)>0&&num(r.fl)>0);
+  if(!rows.length){toast('Keine gültigen Zeilen gefunden');return;}
+  const keep=$('#vglrepl').checked?[]:vgl.filter(r=>num(r.kp)>0||r.bez);
+  vgl=keep.concat(rows);renderVgl();calc();$('#vglin').value='';toast(rows.length+' Vergleichsobjekte übernommen');
+};
+
+/* ---------- Berechnung ---------- */
+function calc(){
+  if(typeof refreshPills==='function')refreshPills();
+  const S=getState(); const R={};
+  const art=S.objektart;
+  {const etw=S.q_art==='etw', g=num(S.q_grund), z=num(S.q_mea), n=num(S.q_mea_n)||1000;
+   const lm=$('#lq_mea'); if(lm) lm.style.display=etw?'':'none';
+   ['#lq_gesch','#lq_dach','#lq_reserve'].forEach(id=>{const e=$(id);if(e)e.style.display=HAUS.includes(S.q_art)?'':'none';});
+   {const bj=S.q_balk==='ja'||(S.q_balk!=='nein'&&num(S.q_balkon)>0);['#lq_balk_n','#lq_balk_m'].forEach(id=>{const e=$(id);if(e)e.style.display=bj?'':'none';});}
+   const ec=$('#etwcard'); if(ec) ec.style.display=etw?'':'none';
+   const gc=$('#grdcard'); if(gc) gc.style.display=HAUS.includes(S.q_art)?'':'none';
+   const gu=$('[data-k=q_gr_ueb]'); if(gu) gu.placeholder=GRUEB[S.q_art]?String(GRUEB[S.q_art]):'';
+   const lt=$('#lq_grund_t'); if(lt) lt.textContent=etw?'Grundstücksfläche gesamt (laut Grundbuch)':'Grundstücksfläche';
+   const li=$('#lq_grund_info'); if(li) li.textContent=etw&&g>0&&z>0?'Anteilig: '+fN(g*z/n,1)+' m² ('+fN(z,z%1?2:0)+'/'+fN(n)+')':(etw&&g>0?'Miteigentumsanteil eintragen, sonst zählt das ganze Grundstück':'');}
+  const stj=has(S.stichtag)?new Date(S.stichtag).getFullYear():new Date().getFullYear();
+  const wfl=num(S.wfl);
+  // RND
+  const bj=num(S.baujahr), fbj=num(S.fiktivbj), gnd=num(S.gnd)||GND[art];
+  const bjAns=fbj||bj; const alter=bjAns?stj-bjAns:NaN;
+  let rnd=has(S.rndman)?num(S.rndman):(bjAns?Math.max(gnd-alter,0):NaN);
+  R.gnd=gnd;R.rnd=rnd;R.alter=alter;
+  {const pb=modPunkte(S);const pts=pb!=null?pb:(MODP[S.q_mod]??0);R.mod={pts,src:pb!=null?'Bauteile':'Pauschal',stufe:modStufe(pts)};
+   const cm=$('#c-mod'); if(cm) cm.innerHTML=row('Modernisierungsgrad ('+(pb!=null?'aus Bauteilen':'aus Auswahl „Modernisierung“')+')',modStufe(pts))+row(fN(pts,0)+' von 20 Punkten','','sub')+
+'';}
+  $('#c-rnd').innerHTML=bjAns?
+    row('Alter zum Stichtag '+stj+(fbj?' (fiktiv)':''),fN(alter)+' Jahre')+
+    row('Gesamtnutzungsdauer',fN(gnd)+' Jahre')+
+    row('Restnutzungsdauer'+(has(S.rndman)?' (manuell)':''),fN(rnd)+' Jahre','tot')+
+    (!has(S.rndman)&&rnd<15?row('Hinweis: Bei sehr geringer RND ggf. Modernisierungen über fiktives Baujahr berücksichtigen','','sub'):'')
+    :row('Baujahr eintragen, um die Restnutzungsdauer zu berechnen','','sub');
+
+  // Boden
+  const grund=num(S.grund), mea=num(S.mea), brw=num(S.brw), bwanp=num(S.bwanp)/100;
+  const flAns=mea>0?grund*mea/1000:grund;
+  const bw=flAns*brw*(1+bwanp);
+  R.bw=bw;R.flAns=flAns;
+  // Grundstücksgröße (nur Häuser)
+  let grd=null;
+  if(HAUS.includes(art)&&grund>0&&brw>0){
+    const ueb=has(S.q_gr_ueb)?num(S.q_gr_ueb):GRUEB[art];
+    const sep=Math.min(Math.max(num(S.q_gr_sep),0),grund);
+    const pct=(has(S.q_gr_pct)?num(S.q_gr_pct):30)/100;
+    const brwA=brw*(1+bwanp);
+    const diff=grund-sep-ueb;
+    const mehr=diff*brwA*pct, sepW=sep*brwA;
+    grd={grund,ueb,sep,diff,pct,brwA,mehr,sepW,adj:mehr+sepW};
+  }
+  R.grd=grd;
+  {const cg=$('#c-grd'); if(cg) cg.innerHTML=grd?
+    row('Grundstück '+fN(grd.grund)+' m²'+(grd.sep?' − separat bebaubar '+fN(grd.sep)+' m²':'')+' − ortsüblich '+fN(grd.ueb)+' m²',(grd.diff>0?'+':'')+fN(grd.diff)+' m² '+(grd.diff>=0?'Mehrfläche':'Minderfläche'))+
+    (grd.diff?row(fN(Math.abs(grd.diff))+' m² × '+fE(grd.brwA,2)+'/m² × '+fN(grd.pct*100)+' %',fE(grd.mehr),'sub'):'')+
+    (grd.sep?row('Teilfläche '+fN(grd.sep)+' m² × '+fE(grd.brwA,2)+'/m²',fE(grd.sepW),'sub'):'')+
+    row('Zu-/Abschlag Grundstück im Vergleichswert',fE(grd.adj),'tot')
+    :row('Grundstücksfläche und Bodenrichtwert eintragen, dann rechnet das Tool den Zu-/Abschlag','','sub');}
+  $('#c-boden').innerHTML=
+    (mea>0?row('Anteilige Grundstücksfläche ('+fN(mea,1)+'/1.000)',fN(flAns,1)+' m²'):'')+
+    row(fN(flAns,1)+' m² × '+fE(brw,2)+'/m²',fE(flAns*brw))+
+    (bwanp?row('Anpassung '+fN(bwanp*100,1)+' %',fE(flAns*brw*bwanp)):'')+
+    row('Bodenwert',fE(bw),'tot');
+
+  // Vergleich
+  const tr=$$('#vgl tbody tr');
+  const vals=[];
+  vgl.forEach((r,i)=>{
+    const kp=num(r.kp), fl=num(r.fl);
+    let q=NaN;
+    if(kp>0&&fl>0) q=kp/fl*(r.typ==='angebot'?1-num(S.vglab)/100:1)*(1+num(r.lage)/100)*(1+num(r.zust)/100)*(1+num(r.aus)/100)*(1+num(r.zeit)/100);
+    const out=tr[i]&&tr[i].querySelector('[data-out]'); if(out) out.textContent=isFinite(q)?fN(q)+' €':'–';
+    if(r.on&&isFinite(q)) vals.push(q);
+  });
+  let vf=NaN, vinfo='';
+  if(vals.length){
+    const srt=[...vals].sort((a,b)=>a-b);
+    const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+    const med=srt.length%2?srt[(srt.length-1)/2]:(srt[srt.length/2-1]+srt[srt.length/2])/2;
+    const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length);
+    vf=S.vglmeth==='median'?med:mean;
+    const nA=vgl.filter(r=>r.on&&r.typ==='angebot'&&num(r.kp)>0&&num(r.fl)>0).length;
+    vinfo=row('Anzahl Vergleichsobjekte',vals.length+(nA?' (davon '+nA+' Angebote, −'+fN(num(S.vglab),1)+' %)':''))+row('Spanne angepasst',fN(srt[0])+' – '+fN(srt[srt.length-1])+' €/m²','sub')+
+      row('Mittelwert / Median',fN(mean)+' / '+fN(med)+' €/m²','sub')+row('Streuung (Variationskoeffizient)',fP(sd/mean),'sub');
+    R.vglCv=sd/mean; R.vglN=vals.length; R.vglAng=vgl.filter(r=>r.on&&r.typ==='angebot'&&num(r.kp)>0).length;
+  }
+  let vsrc=vals.length?'Vergleichsobjekte':'';
+  let kd=null;try{kd=JSON.parse(S.ki_txt||'null');}catch(e){}
+  let aq=NaN;const av=kd&&kd.vergleich;
+  if(av&&+av.basis_qm>0){aq=+av.basis_qm;(av.anpassungen||[]).forEach(a=>{aq*=1+(+a.prozent||0)/100;});}
+  if(isFinite(aq)){
+    $('#autovgl').innerHTML=`<table><thead><tr><th>Merkmal</th><th>Bewertungsobjekt</th><th>Referenzobjekt</th><th class="num">Anpassung</th></tr></thead><tbody>
+      <tr><td colspan="3"><b>Referenzobjekt:</b> ${esc(av.referenz||'')}</td><td class="num" style="white-space:nowrap"><input class="aiin" data-basis="1" value="${fN(+av.basis_qm)}" style="width:90px;font-weight:600"> €/m²</td></tr>
+      ${(av.anpassungen||[]).map((a,i)=>a.own?`<tr><td><input class="aitxt" data-ai="${i}" data-f="merkmal" value="${esc(a.merkmal)}"></td><td colspan="2"><input class="aitxt" style="width:100%" data-ai="${i}" data-f="bewertungsobjekt" value="${esc(a.bewertungsobjekt||'')}" placeholder="Begründung"></td><td class="num" style="white-space:nowrap"><input class="aiin" data-ai="${i}" data-f="prozent" value="${fN(+a.prozent||0,1)}"> % <button class="btn x" data-aidel="${i}" title="entfernen">✕</button></td></tr>`
+        :`<tr><td>${esc(a.merkmal)}</td><td>${esc(a.bewertungsobjekt)}</td><td>${esc(a.referenz)}</td><td class="num" style="white-space:nowrap"><input class="aiin" data-ai="${i}" data-f="prozent" value="${fN(+a.prozent||0,1)}" style="color:${(+a.prozent||0)<0?'var(--warn)':'var(--ok)'}"> %${a.orig!=null&&+a.orig!==+a.prozent?'<br><small style="color:var(--muted)">Claude: '+fN(+a.orig,1)+' %</small>':''}</td></tr>`).join('')}
+      <tr><td colspan="4"><button class="btn sm" id="aiadd">+ eigene Anpassung</button></td></tr>
+      <tr><td colspan="3"><b>Abgeleiteter Vergleichsfaktor</b></td><td class="num"><b>${fE(aq)}/m²</b></td></tr></tbody></table>
+      <p class="note" style="margin-top:8px">Ableitung durch Claude aus allgemeiner Marktkenntnis – keine Live-Daten oder echten Inserate. Alle Prozentwerte und der Ausgangswert lassen sich überschreiben, der Marktpreis wird sofort neu berechnet.${vals.length||has(S.vglman)?' <b>Wird derzeit durch eigene Vergleichsobjekte bzw. manuellen Wert ersetzt.</b>':''}</p>`;
+  } else $('#autovgl').innerHTML=(sampleFn||STANDALONE)?'<p class="hint">Noch kein Vergleich erstellt – oben auf „Vergleich von Claude erstellen“ klicken (Adresse und Fläche in der Schnellbewertung nötig).</p>':'<p class="hint">Automatischer Vergleich in dieser Ansicht nicht verfügbar – bitte Marktpreis in der Schnellbewertung eintragen.</p>';
+  if(!vals.length&&num(S.m_qm)>0){vf=num(S.m_qm);vsrc=isFinite(aq)&&Math.abs(Math.round(aq/10)*10-vf)<1?'Claude-Vergleich':'Marktpreis Schnellbewertung';}
+  if(has(S.vglman)){vf=num(S.vglman);vsrc='manuell';}
+  let vw=NaN;
+  if(isFinite(vf)&&wfl>0){
+    vw=vf*wfl+num(S.vglstp)+num(S.vglbog)+(grd?grd.adj:0);
+    $('#c-vgl').innerHTML=vinfo+row('Vergleichsfaktor ('+vsrc+')',fE(vf)+'/m²')+
+      row(fN(wfl,1)+' m² × '+fE(vf)+'/m²',fE(vf*wfl))+
+      (num(S.vglstp)?row('Stellplatz/Garage',fE(num(S.vglstp))):'')+
+      (num(S.vglbog)?row('Besondere objektspezifische Merkmale',fE(num(S.vglbog))):'')+
+      (grd&&grd.adj?row('Grundstück (Mehr-/Minderfläche, Teilfläche)',fE(grd.adj)):'')+
+      row('Vergleichswert',fE(vw),'tot');
+  } else $('#c-vgl').innerHTML=vinfo+row(wfl>0?'Mindestens ein Vergleichsobjekt mit Kaufpreis und Fläche eintragen':'Wohn-/Nutzfläche in der Schnellbewertung eintragen','','sub');
+  R.vf=vf;R.vw=vw;R.vsrc=vsrc;
+
+  // Ertrag
+  const ewfl=has(S.e_wfl)?num(S.e_wfl):(art==='gew'?0:wfl);
+  const roeW=ewfl*num(S.e_mw)*12, roeG=num(S.e_gfl)*num(S.e_mg)*12, roeS=num(S.e_stp)*num(S.e_mstp)*12;
+  const roe=roeW+roeG+roeS;
+  const we=num(S.einheiten)||(ewfl>0?1:0);
+  const kV=we*num(S.e_vw)*(ewfl>0?1:0)+roeG*num(S.e_vg)/100;
+  const kI=(ewfl+num(S.e_gfl))*num(S.e_ih)+num(S.e_stp)*num(S.e_ihs);
+  const kM=(roeW+roeS)*num(S.e_maw)/100+roeG*num(S.e_mag)/100;
+  const kB=num(S.e_bk);
+  const bwk=kV+kI+kM+kB, re=roe-bwk;
+  const lz=num(S.e_lz)/100;
+  const bwv=bw*lz, gre=re-bwv;
+  let vv=NaN, ew=NaN;
+  const wE=$('#w-ertrag'); wE.innerHTML='';
+  if(roe>0&&isFinite(rnd)&&rnd>0){
+    const q=1+lz; vv=lz>0?(Math.pow(q,rnd)-1)/(Math.pow(q,rnd)*(q-1)):rnd;
+    const ewv=gre*vv+bw; const ma=num(S.e_ma)/100;
+    ew=ewv*(1+ma)+num(S.e_bog);
+    $('#c-ertrag').innerHTML=
+      row('Rohertrag p. a.',fE(roe))+
+      (roeW?row('Wohnen '+fN(ewfl,1)+' m² × '+fE(num(S.e_mw),2)+' × 12',fE(roeW),'sub'):'')+
+      (roeG?row('Gewerbe '+fN(num(S.e_gfl),1)+' m² × '+fE(num(S.e_mg),2)+' × 12',fE(roeG),'sub'):'')+
+      (roeS?row('Stellplätze '+fN(num(S.e_stp))+' × '+fE(num(S.e_mstp))+' × 12',fE(roeS),'sub'):'')+
+      row('− Bewirtschaftungskosten ('+fP(bwk/roe)+' des RoE)',fE(-bwk))+
+      row('Verwaltung',fE(kV),'sub')+row('Instandhaltung',fE(kI),'sub')+row('Mietausfallwagnis',fE(kM),'sub')+(kB?row('Nicht umlagef. Betriebskosten',fE(kB),'sub'):'')+
+      row('= Reinertrag',fE(re))+
+      row('− Bodenwertverzinsung ('+fN(lz*100,2)+' % × '+fE(bw)+')',fE(-bwv))+
+      row('= Gebäudereinertrag',fE(gre))+
+      row('× Barwertfaktor (RND '+fN(rnd)+' J., '+fN(lz*100,2)+' %)',fN(vv,4))+
+      row('= Gebäudeertragswert',fE(gre*vv))+
+      row('+ Bodenwert',fE(bw))+
+      row('= vorläufiger Ertragswert',fE(ewv))+
+      (ma?row('Marktanpassung '+fN(ma*100,1)+' %',fE(ewv*ma)):'')+
+      (num(S.e_bog)?row('Besondere objektspezifische Merkmale',fE(num(S.e_bog))):'')+
+      row('Ertragswert',fE(ew),'tot');
+    const warns=[];
+    if(gre<=0) warns.push('Der Gebäudereinertrag ist negativ oder null – die Bodenwertverzinsung übersteigt den Reinertrag. Prüfen, ob ein Liquidationswert (Bodenwert abzgl. Freilegungskosten) maßgeblich ist.');
+    if(bwk/roe>0.4) warns.push('Bewirtschaftungskosten über 40 % des Rohertrags – Eingaben prüfen.');
+    if(has(S.e_ist)&&num(S.e_ist)>0&&Math.abs(num(S.e_ist)-roe)/roe>0.15) warns.push('Ist-Miete weicht um '+fP(Math.abs(num(S.e_ist)-roe)/roe,0)+' von der angesetzten marktüblichen Miete ab – Over-/Underrent ggf. als besonderes Merkmal berücksichtigen.');
+    wE.innerHTML=warns.join('<br><br>');
+  } else $('#c-ertrag').innerHTML=row(roe>0?'Restnutzungsdauer fehlt (Baujahr in der Schnellbewertung eintragen)':'Miete eintragen, um den Ertragswert zu berechnen','','sub');
+  Object.assign(R,{roe,bwk,re,gre,vv,ew,lz});
+
+  // Sach
+  const nhk=num(S.s_nhk), bgf=num(S.s_bgf), idx=num(S.s_idx)||1, reg=num(S.s_reg)||1;
+  let sw=NaN;
+  if(nhk>0&&bgf>0&&isFinite(rnd)){
+    const hk=nhk*idx*reg*bgf;
+    const awf=Math.min(Math.max(rnd/gnd,0),1);
+    const gs=hk*awf+num(S.s_bt);
+    const aa=gs*num(S.s_aa)/100;
+    const vsw=gs+aa+bw; const swf=has(S.s_swf)?num(S.s_swf):1;
+    sw=vsw*swf+num(S.s_bog);
+    $('#c-sach').innerHTML=
+      row('NHK 2010 × Index × Regionalfaktor',fE(nhk*idx*reg)+'/m²')+
+      row('Herstellungskosten ('+fN(bgf)+' m² BGF)',fE(hk))+
+      row('− Alterswertminderung ('+fP(1-awf,1)+', linear '+fN(rnd)+'/'+fN(gnd)+' J.)',fE(-hk*(1-awf)))+
+      (num(S.s_bt)?row('+ Besondere Bauteile',fE(num(S.s_bt))):'')+
+      row('= Gebäudesachwert',fE(gs))+
+      row('+ Außenanlagen ('+fN(num(S.s_aa),1)+' %)',fE(aa))+
+      row('+ Bodenwert',fE(bw))+
+      row('= vorläufiger Sachwert',fE(vsw))+
+      row('× Sachwertfaktor',fN(swf,2))+
+      (num(S.s_bog)?row('Besondere objektspezifische Merkmale',fE(num(S.s_bog))):'')+
+      row('Sachwert',fE(sw),'tot');
+  } else $('#c-sach').innerHTML=row('NHK, BGF und Baujahr eintragen, um den Sachwert zu berechnen','','sub');
+  R.sw=sw;
+  ew=NaN;sw=NaN;R.ew=NaN;R.sw=NaN; // rein Vergleichswertverfahren
+
+  // Offener Sanierungsbedarf
+  const stau=num(S.b_stau);
+  R.stau=stau;
+  if(stau>0){
+    const add=(id,v)=>{const e=$(id);if(e&&isFinite(v))e.innerHTML+=row('− Offener Sanierungsbedarf',fE(-stau))+row('nach Abzug',fE(v-stau),'tot');};
+    add('#c-vgl',vw);add('#c-ertrag',ew);add('#c-sach',sw);
+    if(isFinite(vw))vw-=stau; if(isFinite(ew))ew-=stau; if(isFinite(sw))sw-=stau;
+    R.vw=vw;R.ew=ew;R.sw=sw;
+  }
+  // Automatische Gewichtung
+  let autoTxt='';
+  {const w=[isFinite(vw)?100:0,0,0];autoTxt=isFinite(vw)?'Der Marktwert ist im Vergleichswertverfahren ermittelt.':'';
+   setK('g_auto','1');setK('g_v',w[0]);setK('g_e',w[1]);setK('g_s',w[2]);S.g_v=String(w[0]);S.g_e=String(w[1]);S.g_s=String(w[2]);}
+  // Ergebnis
+  const ws=[['Vergleichswert',vw,num(S.g_v),'--v'],['Ertragswert',ew,num(S.g_e),'--e'],['Sachwert',sw,num(S.g_s),'--s']];
+  const use=ws.filter(w=>isFinite(w[1])&&w[2]>0);
+  const wsum=use.reduce((a,w)=>a+w[2],0);
+  let mw=NaN;
+  if(wsum>0) mw=use.reduce((a,w)=>a+w[1]*w[2],0)/wsum;
+  const rd=num(S.rund)||1000;
+  const mwr=isFinite(mw)?Math.round(mw/rd)*rd:NaN;
+  const sp=num(S.spanne)/100, vh=num(S.vhs)/100;
+  const lo=Math.round(mwr*(1-sp)/rd)*rd, hi=Math.round(mwr*(1+sp)/rd)*rd;
+  const ang=Math.round(mwr*(1+vh)/rd)*rd;
+  const plaus=[];
+  if(isFinite(mw)){ws.forEach(w=>{if(w[0]==='Sachwert'&&!HAUS.includes(art))return;if(isFinite(w[1])&&!use.includes(w)){const d=(w[1]-mw)/mw;plaus.push(w[0]+(Math.abs(d)<=0.15?' bestätigt das Ergebnis (Abweichung '+(d>0?'+':'')+fP(d,0)+').':' weicht um '+(d>0?'+':'')+fP(d,0)+' ab – Ansätze prüfen.'));}});}
+  if(autoTxt&&plaus.length) autoTxt+=' '+plaus.join(' ');
+  let erst=null;
+  if(num(S.q_erstpreis)>0&&isFinite(mwr)){erst={p:num(S.q_erstpreis),j:S.q_erstjahr,d:(mwr-num(S.q_erstpreis))/num(S.q_erstpreis)};}
+  const ce=$('#c-erst'); if(ce) ce.innerHTML=erst?row('Marktwert gegenüber Kaufpreis'+(erst.j?' '+esc(erst.j):''),(erst.d>0?'+':'')+fP(erst.d,1),'tot')+row(fE(erst.p)+' → '+fE(mwr),'','sub'):'';
+  Object.assign(R,{mw,mwr,lo,hi,ang,ws,use,wsum,wfl,S,art,autoTxt,plaus,erst});
+  $('#c-erg').innerHTML=row('Vergleichswert',fE(mw))+row('Marktwert gerundet',fE(mwr),'tot')+
+    (isFinite(mwr)?row('Wertspanne ± '+fN(sp*100,1)+' %',fE(lo)+' – '+fE(hi),'sub')+row('Angebotspreis inkl. '+fN(vh*100,1)+' % Verhandlungsspielraum',fE(ang),'sub'):'');
+
+  // Sidebar
+  $('#s-mw').textContent=isFinite(mwr)?fE(mwr):'–';{const mm=$('#mini-mw');if(mm)mm.textContent=$('#s-mw').textContent;}if(typeof stepMarks==='function')stepMarks();
+  $('#s-span').textContent=isFinite(mwr)?'Spanne '+fE(lo)+' – '+fE(hi):'Werte eintragen, um zu starten';
+  $('#s-meth').innerHTML=isFinite(vf)&&isFinite(vw)?`<div style="font-size:13px;color:var(--muted)">Vergleichswertverfahren · ${fE(vf)}/m² <em>(${esc(vsrc)})</em></div>`:'';
+  const kp=[];
+  if(isFinite(mwr)&&wfl>0) kp.push([fE(mwr/wfl)+'/m²','Wert je m²']);
+  if(isFinite(bw)&&bw>0&&isFinite(mwr)) kp.push([fP(bw/mwr,0),'Bodenwertanteil']);
+  if(erst) kp.push([(erst.d>0?'+':'')+fP(erst.d,0),'ggü. Kaufpreis'+(erst.j?' '+esc(erst.j):'')]);
+  $('#s-kpi').innerHTML=kp.map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  $('#s-offer').style.display=isFinite(mwr)?'':'none';
+  $('#s-offer').innerHTML=isFinite(mwr)?`<div class="mwl">Empfohlener Angebotspreis</div><b>${fE(ang)}</b>`:'';
+  const sw2=[];
+  const fin=use;
+  if(fin.length>1){const a=Math.min(...fin.map(w=>w[1])),b=Math.max(...fin.map(w=>w[1]));if((b-a)/a>0.2)sw2.push('Die Verfahren weichen um '+fP((b-a)/a,0)+' voneinander ab – Ansätze plausibilisieren.');}
+  if(R.vglCv>0.2) sw2.push('Hohe Streuung der Vergleichspreise ('+fP(R.vglCv,0)+') – Ausreißer prüfen oder Median nutzen.');
+  if(isFinite(vw)&&R.vglN<3&&!has(S.vglman)) sw2.push('Weniger als 3 Vergleichsobjekte – Aussagekraft begrenzt.');
+  if(S.g_auto!=='0'){plaus.forEach(p=>{if(p.includes('prüfen'))sw2.push(p);});}
+  if(S.q_art==='etw'&&num(S.q_rl_ant)>0&&num(S.q_wfl)>0&&num(S.q_rl_ant)/num(S.q_wfl)<10&&num(S.q_bj)&&(new Date().getFullYear()-num(S.q_bj))>15) sw2.push('Erhaltungsrücklage mit '+fE(num(S.q_rl_ant)/num(S.q_wfl),0)+'/m² eher niedrig für das Gebäudealter – Sonderumlagen möglich.');
+  $('#s-warn').innerHTML=sw2.join('<br><br>');
+  last=R; renderReport();
+  try{localStorage.setItem(STORE+'_draft3',JSON.stringify(getState()));}catch(e){}
+}
+
+/* ---------- Bericht ---------- */
+function balkTxt(S){if(S.q_balk==='nein')return 'nein';if(S.q_balk==='ja'||num(S.q_balkon)>0){const n=num(S.q_balk_n);return 'ja'+(n?', '+fN(n)+(n===1?' Balkon/Terrasse':' Balkone/Terrassen'):'')+(num(S.q_balkon)?' ('+fN(num(S.q_balkon),1)+' m² gesamt)':'');}return '';}
+function extraInfo(S){const L=[];
+  if(S.q_ea==='nv'&&!has(S.q_ea_kwh)) L.push(['Energieausweis','liegt nicht vor']);
+  else if(S.q_ea||has(S.q_ea_kwh)) L.push(['Energieausweis',[S.q_ea&&S.q_ea!=='nv'?'Klasse '+S.q_ea:'',has(S.q_ea_kwh)?fN(num(S.q_ea_kwh))+' kWh/m²a':''].filter(Boolean).join(', ')]);
+  if(S.q_laerm) L.push(['Lärmbelastung',S.q_laerm]);
+  if(S.q_verm) L.push(['Vermietung',{frei:'frei bei Übergabe',vermietet:'vermietet',teilweise:'teilweise vermietet'}[S.q_verm]+(num(S.q_miete)?' (Ist-Kaltmiete '+fE(num(S.q_miete))+'/Monat)':'')]);
+  if(S.q_reserve&&HAUS.includes(S.q_art)) L.push(['Ausbau- / Bebauungsreserve',S.q_reserve]);
+  if(has(S.q_lasten)) L.push(['Rechte & Lasten',S.q_lasten]);
+  if(has(S.q_ext)) L.push(['Extras',S.q_ext]);
+  return L;}
+function etwInfo(S,R){
+  const L=[];
+  if(S.q_art!=='etw') return L;
+  if(num(S.q_mea)>0) L.push(['Miteigentumsanteil',fN(num(S.q_mea),num(S.q_mea)%1?2:0)+'/'+fN(num(S.q_mea_n)||1000)+(num(S.q_grund)?' an '+fN(num(S.q_grund))+' m² (anteilig '+fN(num(S.q_grund)*num(S.q_mea)/(num(S.q_mea_n)||1000),1)+' m²)':'')]);
+  if(has(S.q_snr)) L.push(['Sondernutzungsrechte',S.q_snr]);
+  const lage=[S.q_etage,S.q_aufzug?('Aufzug: '+S.q_aufzug):'',S.q_ausr?('Ausrichtung '+S.q_ausr):''].filter(Boolean).join(' · ');
+  if(lage) L.push(['Lage im Haus',lage]);
+  const SP={vorhanden:'vorhanden',kauf:'kann dazugekauft werden',miete:'kann angemietet werden',keiner:'keiner möglich'};
+  if(S.q_stp_sit) L.push(['Stellplatz',SP[S.q_stp_sit]+(num(S.q_stp)?' ('+fN(num(S.q_stp))+')':'')]);
+  if(S.q_te) L.push(['Teilungserklärung',S.q_te==='ja'?'geprüft':'liegt (noch) nicht vor']);
+  if(num(S.q_hausgeld)) L.push(['Hausgeld',fE(num(S.q_hausgeld))+' / Monat']);
+  if(num(S.q_rl_ges)||num(S.q_rl_ant)) L.push(['Erhaltungsrücklage',[num(S.q_rl_ges)?'gesamt '+fE(num(S.q_rl_ges)):'',num(S.q_rl_ant)?'Anteil '+fE(num(S.q_rl_ant)):''].filter(Boolean).join(', ')]);
+  if(has(S.q_gew)) L.push(['Gewährleistung Bauträger bis',new Date(S.q_gew).toLocaleDateString('de-DE')]);
+  if(S.q_maengel) L.push(['Bekannte Mängel',{keine:'keine bekannt',gering:'geringfügig',erheblich:'erheblich'}[S.q_maengel]]);
+  if(R.erst) L.push(['Ursprünglicher Kaufpreis'+(R.erst.j?' '+R.erst.j:''),fE(R.erst.p)+' (Marktwert '+(R.erst.d>0?'+':'')+fP(R.erst.d,1)+')']);
+  return L;
+}
+function modRows(S,R){
+  if(!R.mod) return '';
+  let h='<h4>Zustand & Modernisierung</h4><table><tr><td>Modernisierungsgrad</td><td class="num" style="white-space:normal">'+esc(R.mod.stufe)+'</td></tr>';
+  BT.forEach(([k,l])=>{const t=btTxt(S,k);if(t)h+='<tr><td>'+esc(l)+'</td><td class="num" style="white-space:normal">'+esc(t)+'</td></tr>';});
+  if(R.stau>0)h+='<tr><td><b>Offener Sanierungsbedarf (abgezogen)</b></td><td class="num"><b>'+fE(R.stau)+'</b></td></tr>';
+  return h+'</table>';
+}
+function etwOffen(S){if(S.q_art!=='etw')return [];const o=[];
+  if((!S.q_ea||S.q_ea==='nv')&&!has(S.q_ea_kwh))o.push('Energieausweis');
+  if(S.q_te!=='ja')o.push('Teilungserklärung');
+  if(!num(S.q_hausgeld))o.push('Hausgeld');
+  if(!num(S.q_rl_ant)&&!num(S.q_rl_ges))o.push('Erhaltungsrücklage');
+  return o;}
+function etwOffenTxt(S){const o=etwOffen(S);return o.length?'Nicht vorliegende Angaben ('+o.join(', ')+') sind mit marktüblichen Annahmen für Baujahr und Zustand berücksichtigt.':'';}
+function etwRows(S,R){const L=etwInfo(S,R);const t=etwOffenTxt(S);return (L.length?'<h4>Details Eigentumswohnung</h4><table>'+L.map(x=>'<tr><td>'+esc(x[0])+'</td><td class="num" style="white-space:normal">'+esc(x[1])+'</td></tr>').join('')+'</table>':'')+(t?'<p class="note" style="margin-top:8px">'+esc(t)+'</p>':'');}
+function reportData(){
+  const R=last,S=R.S||getState();
+  return R;
+}
+function renderReport(){
+  const R=last,S=R.S; if(!S) return;
+  const d=has(S.stichtag)?new Date(S.stichtag).toLocaleDateString('de-DE'):'';
+  const methodsUsed=R.use.map(w=>w[0]+' ('+fN(w[2]/R.wsum*100)+' %)').join(', ')||'–';
+  $('#report').innerHTML=`
+    <div class="mwl">Markteinschätzung · Stichtag ${esc(d)}</div>
+    <h2>${esc(S.bez||MEN[R.art])}</h2>
+    <div style="color:var(--muted)">${esc(S.adresse)}${S.auftraggeber?' · Auftraggeber: '+esc(S.auftraggeber):''}</div>
+    <h4>Ergebnis</h4>
+    <div class="big">${isFinite(R.mwr)?fE(R.mwr):'–'}</div>
+    <div>Wertspanne ${isFinite(R.mwr)?fE(R.lo)+' bis '+fE(R.hi):'–'} · empfohlener Angebotspreis ${isFinite(R.mwr)?fE(R.ang):'–'}</div>
+    <h4>Objekt</h4>
+    <table>
+      <tr><td>Objektart</td><td class="num">${MEN[R.art]}</td></tr>
+      ${R.wfl?`<tr><td>Wohn-/Nutzfläche</td><td class="num">${fN(R.wfl,1)} m²</td></tr>`:''}
+      ${has(S.baujahr)?`<tr><td>Baujahr${has(S.fiktivbj)?' (fiktiv)':''}</td><td class="num">${esc(S.baujahr)}${has(S.fiktivbj)?' ('+esc(S.fiktivbj)+')':''}</td></tr>`:''}
+      <tr><td>Zustand</td><td class="num">${esc(S.zustand)}</td></tr>
+      ${balkTxt(S)?`<tr><td>Balkon / Terrasse</td><td class="num">${esc(balkTxt(S))}</td></tr>`:''}
+      ${S.q_dachform?`<tr><td>Dachform</td><td class="num">${esc(S.q_dachform)}</td></tr>`:''}
+      ${S.q_denkmal?`<tr><td>Denkmalschutz</td><td class="num">${esc(S.q_denkmal)}</td></tr>`:''}
+      ${S.q_heizart?`<tr><td>Heizungsart</td><td class="num">${esc(S.q_heizart)}</td></tr>`:''}
+      ${extraInfo(S).map(x=>`<tr><td>${esc(x[0])}</td><td class="num" style="white-space:normal">${esc(x[1])}</td></tr>`).join('')}
+      ${HAUS.includes(R.art)?`<tr><td>Bauweise</td><td class="num">${esc(bauweise(S))}</td></tr>`:''}
+      ${R.grd?`<tr><td>Grundstück (ortsüblich ${fN(R.grd.ueb)} m²${R.grd.sep?', davon '+fN(R.grd.sep)+' m² separat bebaubar':''})</td><td class="num">${fN(R.grd.grund)} m²</td></tr><tr><td>Zu-/Abschlag Grundstücksgröße im Vergleichswert</td><td class="num">${fE(R.grd.adj)}</td></tr>`:''}
+      ${R.bw?`<tr><td>Bodenwert (${fN(R.flAns,1)} m² × ${fE(num(S.brw))}/m²${num(S.bwanp)?', '+fN(num(S.bwanp),1)+' %':''})</td><td class="num">${fE(R.bw)}</td></tr>`:''}
+    </table>
+    <h4>Vergleichswertverfahren</h4>
+    <table>
+      ${isFinite(R.vf)?`<tr><td>Vergleichsfaktor${R.vglN?' ('+R.vglN+' Vergleichsobjekte)':''}</td><td class="num">${fE(R.vf)}/m²</td></tr>`:''}
+      <tr><td>Vergleichswert</td><td class="num">${fE(R.vw)}</td></tr>
+    </table>
+    ${R.autoTxt?`<p style="margin:8px 0 0">${esc(R.autoTxt)}</p>`:''}
+    ${etwRows(S,R)}
+    ${modRows(S,R)}
+    <p class="note">Diese Markteinschätzung dient der Preisfindung im Rahmen der Vermarktung und ersetzt kein Verkehrswertgutachten nach § 194 BauGB. Grundlage sind die übermittelten Objektdaten sowie Marktdaten zum Stichtag.</p>`;
+}
+function reportText(){
+  const R=last,S=R.S; const L=[];
+  L.push('MARKTEINSCHÄTZUNG – '+(S.bez||MEN[R.art]));
+  if(S.adresse)L.push(S.adresse);
+  if(has(S.stichtag))L.push('Stichtag: '+new Date(S.stichtag).toLocaleDateString('de-DE'));
+  L.push('');
+  L.push('Marktwert: '+fE(R.mwr));
+  L.push('Wertspanne: '+fE(R.lo)+' – '+fE(R.hi));
+  L.push('Empfohlener Angebotspreis: '+fE(R.ang));
+  L.push('');
+  L.push('Objektart: '+MEN[R.art]+(R.wfl?' · '+fN(R.wfl,1)+' m²':'')+(has(S.baujahr)?' · Baujahr '+S.baujahr:''));
+  if(HAUS.includes(R.art))L.push('Bauweise: '+bauweise(S));
+  if(S.q_heizart)L.push('Heizungsart: '+S.q_heizart);
+  extraInfo(S).forEach(x=>L.push(x[0]+': '+x[1]));
+  if(balkTxt(S))L.push('Balkon/Terrasse: '+balkTxt(S));
+  if(S.q_dachform)L.push('Dachform: '+S.q_dachform);
+  if(S.q_denkmal)L.push('Denkmalschutz: '+S.q_denkmal);
+  if(R.bw)L.push('Bodenwert: '+fE(R.bw));
+  if(R.grd)L.push('Grundstück: '+fN(R.grd.grund)+' m² (ortsüblich '+fN(R.grd.ueb)+' m²'+(R.grd.sep?', davon '+fN(R.grd.sep)+' m² separat bebaubar':'')+') · Zu-/Abschlag im Vergleichswert '+fE(R.grd.adj));
+  if(isFinite(R.vf))L.push('Vergleichsfaktor: '+fE(R.vf)+'/m²'+(R.vglN?' ('+R.vglN+' Vergleichsobjekte)':''));
+  L.push('Vergleichswert: '+fE(R.vw));
+  if(R.wfl&&isFinite(R.mwr))L.push('Wert je m²: '+fE(R.mwr/R.wfl));
+  if(R.autoTxt)L.push(R.autoTxt);
+  const EI=etwInfo(S,R); if(EI.length){L.push('');EI.forEach(x=>L.push(x[0]+': '+x[1]));}
+  if(etwOffenTxt(S))L.push(etwOffenTxt(S));
+  if(R.mod)L.push('','Modernisierungsgrad: '+R.mod.stufe);
+  BT.forEach(([k,l])=>{const t=btTxt(S,k);if(t)L.push(l+': '+t);});
+  if(R.stau>0)L.push('Offener Sanierungsbedarf (abgezogen): '+fE(R.stau));
+  L.push('');
+  L.push('Markteinschätzung im Rahmen der Vermarktung, kein Verkehrswertgutachten nach § 194 BauGB.');
+  return L.join('\n');
+}
+
+/* ---------- Schnellbewertung → Detailfelder ---------- */
+// NHK 2010 (ImmoWertV Anlage 4 / BewG Anlage 24) für Gebäudeart 1–3: [Geschosse][Dach][e=EFH, z=ZFH, d=DHH/REH, r=RMH]
+const NHKH={
+ kg_eg:{aus:{e:[655,725,835,1005,1260],z:[688,761,877,1055,1323],d:[615,685,785,945,1180],r:[575,640,735,885,1105]},
+        nicht:{e:[545,605,695,840,1050],z:[572,635,730,882,1103],d:[515,570,655,790,985],r:[480,535,615,740,925]},
+        flach:{e:[705,785,900,1085,1360],z:[740,824,945,1139,1428],d:[665,735,845,1020,1275],r:[620,690,795,955,1195]}},
+ kg_eg_og:{aus:{e:[655,725,835,1005,1260],z:[688,761,877,1055,1323],d:[615,685,785,945,1180],r:[575,640,735,885,1105]},
+        nicht:{e:[570,635,730,880,1100],z:[599,667,767,924,1155],d:[535,595,685,825,1035],r:[505,560,640,775,965]},
+        flach:{e:[665,740,850,1025,1285],z:[698,777,893,1076,1349],d:[625,695,800,965,1205],r:[585,650,750,905,1130]}},
+ eg:{aus:{e:[790,875,1005,1215,1515],z:[830,919,1055,1276,1591],d:[740,825,945,1140,1425],r:[695,770,885,1065,1335]},
+        nicht:{e:[585,650,745,900,1125],z:[614,683,782,945,1181],d:[550,610,700,845,1055],r:[515,570,655,790,990]},
+        flach:{e:[920,1025,1180,1420,1775],z:[966,1076,1239,1491,1864],d:[865,965,1105,1335,1670],r:[810,900,1035,1250,1560]}},
+ eg_og:{aus:{e:[720,800,920,1105,1385],z:[756,840,966,1160,1454],d:[675,750,865,1040,1300],r:[635,705,810,975,1215]},
+        nicht:{e:[620,690,790,955,1190],z:[651,725,830,1003,1250],d:[580,645,745,895,1120],r:[545,605,695,840,1050]},
+        flach:{e:[785,870,1000,1205,1510],z:[824,914,1050,1265,1586],d:[735,820,940,1135,1415],r:[690,765,880,1060,1325]}}};
+const HROW={efh:'e',bung:'e',zfh:'z',rh:'d',rmh:'r'};
+const GESCH={kg_eg:'Keller + Erdgeschoss',kg_eg_og:'Keller + Erd- + Obergeschoss',eg:'Erdgeschoss, ohne Keller',eg_og:'Erd- + Obergeschoss, ohne Keller'};
+const DACHT={aus:'Dachgeschoss ausgebaut',nicht:'Dachgeschoss nicht ausgebaut',flach:'ohne Dachgeschoss (Flachdach)'};
+function bauweise(S){return (GESCH[S.q_geschoss]||GESCH.kg_eg)+', '+(DACHT[S.q_dach]||DACHT.aus);}
+const NHK={efh:[655,725,835,1005,1260],zfh:[688,761,877,1055,1323],bung:[705,785,900,1085,1360],rh:[615,685,785,945,1180],rmh:[575,640,735,885,1105],mfh:[770,800,825,985,1190],etw:[770,800,825,985,1190],wgh:[860,860,860,1085,1375],gew:[700,750,850,1100,1400]};
+const BGF={etw:1.45,efh:1.55,zfh:1.55,bung:1.7,rh:1.5,rmh:1.5,mfh:1.45,wgh:1.45,gew:1.2};
+const LZ={etw:'2,5',efh:'2,0',zfh:'2,5',bung:'2,0',rh:'2,0',rmh:'2,0',mfh:'3,0',wgh:'4,0',gew:'5,5'};
+const MODP={keine:0,gering:4,mittel:8,ueberwiegend:13,umfassend:20};
+const BT=[['dach','Dach',4],['fenster','Fenster & Außentüren',2],['leit','Leitungen (Strom, Wasser)',2],['heiz','Heizung',2],['wand','Fassade / Dämmung',4],['bad','Bäder',2],['innen','Innenausbau (Böden, Decken)',2],['grund','Grundriss',2]];
+const BTST={san:'saniert',orig:'original',mangel:'sanierungsbedürftig'};
+function btYear(S){return has(S.stichtag)?new Date(S.stichtag).getFullYear():new Date().getFullYear();}
+function btTxt(S,k){const st=S['b_'+k+'_st'];const yr=num(S['b_'+k+'_jahr']);if(!st&&!yr)return '';
+  if(st==='san'||!st)return 'saniert'+(yr?' '+yr:'');return (BTST[st]||st)+(yr?' (Baujahr '+yr+')':'');}
+// ImmoWertV 2021 Anlage 2: a, b, c, relatives Alter ab dem die Formel gilt – Index = Modernisierungspunkte
+const MODT=[[1.25,2.625,1.525,.60],[1.25,2.625,1.525,.60],[1.0767,2.2757,1.3878,.55],[.9033,1.9263,1.2505,.55],[.73,1.577,1.1133,.40],[.6725,1.4578,1.085,.35],[.615,1.3385,1.0567,.30],[.5575,1.2193,1.0283,.25],[.5,1.1,1,.20],[.466,1.027,.9906,.19],[.432,.954,.9811,.18],[.398,.881,.9717,.17],[.364,.808,.9622,.16],[.33,.735,.9528,.15],[.304,.676,.9506,.14],[.278,.617,.9485,.13],[.252,.558,.9463,.12],[.226,.499,.9442,.11],[.2,.44,.942,.10],[.2,.44,.942,.10],[.2,.44,.942,.10]];
+function rndMod(p,alter,gnd){const t=MODT[Math.min(Math.max(Math.round(p),0),20)];if(alter<t[3]*gnd)return Math.max(gnd-alter,0);return Math.max(t[0]*alter*alter/gnd-t[1]*alter+t[2]*gnd,0);}
+function modPunkte(S){let p=0,act=false;const y0=btYear(S);BT.forEach(([k,,mx])=>{const st=S['b_'+k+'_st'];if(!st)return;act=true;
+  if(st==='san'||st==='voll'){const yr=num(S['b_'+k+'_jahr']);const a=yr?y0-yr:0;p+=a<=10?mx:a<=20?mx/2:0;}else if(st==='alt'||st==='teil')p+=mx/2;});return act?Math.min(p,20):null;}
+function modStufe(p){return p<2?'nicht modernisiert':p<6?'kleine Modernisierungen':p<11?'mittlerer Modernisierungsgrad':p<18?'überwiegend modernisiert':'umfassend modernisiert';}
+$('#btgrid').innerHTML=BT.map(([k,l])=>`<label>${l}<select data-k="b_${k}_st" class="pills"><option value="">k. A.</option>${Object.entries(BTST).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select><input data-k="b_${k}_jahr" class="btyr" inputmode="numeric" maxlength="4" placeholder="Jahr, z. B. 2018"></label>`).join('');
+function modPrompt(){const S=getState();const L=[];BT.forEach(([k,l])=>{const t=btTxt(S,k);if(t)L.push(l+': '+t);});
+  const out=[];if(L.length)out.push('- Zustand der Bauteile: '+L.join('; '));
+  if(last&&last.mod)out.push('- Modernisierungsgrad nach ImmoWertV: '+last.mod.stufe);
+  if(last&&last.stau>0)out.push('- Offener Sanierungsbedarf: '+fE(last.stau)+' – wird vom Tool separat abgezogen');
+  return out.join('\n');}
+const setK=(k,v)=>{const e=$(`[data-k=${k}]`);if(e)e.value=v;};
+const getK=k=>{const e=$(`[data-k=${k}]`);return e?e.value:'';};
+function setArt(a){
+  const w=STDW[a];setK('g_v',w[0]);setK('g_e',w[1]);setK('g_s',w[2]);setK('gnd',GND[a]);setK('objektart',a);
+}
+function sync(k){
+  const q=getK;
+  {const m=k&&k.match(/^b_(\w+)_jahr$/);if(m&&/^\d{4}$/.test(q(k).trim())&&!q('b_'+m[1]+'_st'))setK('b_'+m[1]+'_st','san');}
+  if(k==='q_art'){setArt(q('q_art'));setK('m_lz',LZ[q('q_art')]);setK('m_swf_man','');setK('q_geschoss','kg_eg');if(q('q_art')==='bung'){const df=q('q_dachform');if(!df||df==='Flachdach'){setK('q_dachform','Flachdach');setK('q_dach','flach');}else setK('q_dach','nicht');}else setK('q_dach','aus');}
+  if(k==='q_dachform'){if(q('q_dachform')==='Flachdach')setK('q_dach','flach');else if(q('q_dach')==='flach')setK('q_dach','aus');}
+  if(k==='q_art'&&q('q_dachform')==='Flachdach')setK('q_dach','flach');
+  if(k==='m_swf')setK('m_swf_man','1');
+  const art=q('q_art');
+  if((k==='q_art'||k==='m_brw')&&!q('m_swf_man'))setK('m_swf',fN(swfV(art,num(q('m_brw'))),2));
+  setK('adresse',q('q_adresse'));
+  if(!q('bez')||k==='q_adresse'||k==='q_art'||k==='q_zimmer'){const z=num(q('q_zimmer'));setK('bez',(z&&(art==='etw'||HAUS.includes(art))?fN(z,z%1?1:0)+'-Zi.-':'')+MEN[art]+(q('q_adresse')?', '+q('q_adresse').split(',')[0]:''));}
+  setK('wfl',q('q_wfl'));setK('baujahr',q('q_bj'));setK('zustand',q('q_zustand'));
+  if(art==='mfh'||art==='wgh')setK('einheiten',q('q_zimmer'));else setK('einheiten',art==='zfh'?'2':'1');
+  if(art==='etw'){setK('grund',q('q_grund'));if(num(q('q_mea')))setK('mea',fN(num(q('q_mea'))/(num(q('q_mea_n'))||1000)*1000,2));}else{setK('grund',q('q_grund'));setK('mea','');}
+  const stj=has(q('stichtag'))?new Date(q('stichtag')).getFullYear():new Date().getFullYear();
+  const bj=num(q('q_bj'));
+  {const pb=modPunkte(getState());const pts=pb!=null?pb:(MODP[q('q_mod')]??0);const gnd=num(q('gnd'))||GND[art];let fb='';
+   if(bj){const alter=stj-bj;const r=rndMod(pts,alter,gnd);if(r>gnd-alter+0.5)fb=Math.round(stj-(gnd-r));}
+   setK('fiktivbj',fb);}
+  const w=num(q('q_wfl'));
+  const haus=HAUS.includes(art), gsch=q('q_geschoss')||'kg_eg', dach=q('q_dach')||'aus';
+  if(w){setK('s_bgf',fN(w*(BGF[art]-(haus&&!gsch.startsWith('kg')?0.3:0)+(haus&&dach==='nicht'?0.15:0))));}
+  const st=Math.min(Math.max(+q('q_aus')||3,1),5);
+  setK('s_nhk',haus?NHKH[gsch][dach][HROW[art]][st-1]:NHK[art][st-1]);
+  setK('brw',q('m_brw'));setK('e_mw',q('m_miete'));setK('e_lz',q('m_lz'));setK('s_swf',q('m_swf'));
+  setK('e_stp',q('q_stp'));setK('e_mstp',q('m_stpm'));
+  setK('vglstp',num(q('q_stp'))&&num(q('m_stpw'))?fN(num(q('q_stp'))*num(q('m_stpw'))):'');
+  setK('e_ist',num(q('q_miete'))?fN(num(q('q_miete'))*12):'');
+  if(art==='gew'){setK('e_gfl',q('q_wfl'));setK('e_mg',q('m_miete'));setK('e_wfl','0');setK('e_mw','');}
+  else{setK('e_gfl','');setK('e_mg','');setK('e_wfl','');}
+}
+
+/* ---------- Claude-Schätzung ---------- */
+let sampleFn=null;
+function renderKi(){
+  const box=$('#kiout');let d=null;try{d=JSON.parse(getK('ki_txt')||'null');}catch(e){}
+  if(!d){box.innerHTML='';return;}
+  box.innerHTML=`<div class="warnbox" style="border-left-color:var(--accent)"><b>Einschätzung von Claude</b> <span class="pill">Sicherheit: ${esc(d.sicherheit||'–')}</span><br>
+  ${d.marktpreis_von&&d.marktpreis_bis?'Marktpreisspanne: '+fN(d.marktpreis_von)+' – '+fN(d.marktpreis_bis)+' €/m²<br>':''}
+  ${esc(d.begruendung||'')}
+  ${Array.isArray(d.hinweise)&&d.hinweise.length?'<ul style="margin:6px 0 0;padding-left:18px">'+d.hinweise.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
+  <div style="margin-top:6px;color:var(--muted);font-size:12px">KI-Schätzung aus allgemeiner Marktkenntnis, keine Live-Daten und keine echten Inserate. Vor Verwendung gegenüber Eigentümern prüfen.</div></div>`;
+}
+async function runKi(){
+  const q=getK;
+  if(!q('q_adresse')||!num(q('q_wfl'))){toast('Bitte mindestens Adresse und Fläche eintragen');return;}
+  const bs=$$('.kib'),lab=bs.map(b=>b.textContent);bs.forEach(b=>{b.disabled=true;b.textContent=sampleFn?'Claude erstellt den Vergleich …':'Warte auf Antwort von Claude …';});
+  const art=q('q_art');
+  const prompt=`Du bist ein erfahrener Immobiliensachverständiger in Deutschland. Schätze für eine Markteinschätzung durch einen Makler realistische Marktdaten für folgendes Objekt. Heute ist der ${new Date().toLocaleDateString('de-DE')}; Bewertungsstichtag ist der ${q('stichtag')?new Date(q('stichtag')).toLocaleDateString('de-DE'):new Date().toLocaleDateString('de-DE')}. Das ist das aktuelle Datum, kein zukünftiges – gib dazu keinen Hinweis.
+
+Objekt:
+- Adresse: ${q('q_adresse')}
+- Objektart: ${MEN[art]}
+- Wohn-/Nutzfläche: ${q('q_wfl')} m²
+- Zimmer/Einheiten: ${q('q_zimmer')||'k. A.'}
+- Baujahr: ${q('q_bj')||'k. A.'}, Modernisierung: ${$('[data-k=q_mod]').selectedOptions[0].text}
+- Zustand: ${q('q_zustand')}, Ausstattung: ${$('[data-k=q_aus]').selectedOptions[0].text}, Mikrolage: ${q('q_lage')}
+- Grundstück: ${art==='etw'?('Gesamtgrundstück '+(q('q_grund')||'k. A.')+' m², Miteigentumsanteil '+(q('q_mea')?q('q_mea')+'/'+fN(num(q('q_mea_n'))||1000):'k. A.')):(q('q_grund')||'k. A.')+' m²'}
+- Stellplatz: ${({vorhanden:'vorhanden, im Kaufpreis enthalten',kauf:'nicht im Kaufpreis, kann dazugekauft werden',miete:'nicht vorhanden, kann angemietet werden',keiner:'keiner vorhanden und keiner möglich'})[q('q_stp_sit')]||'k. A.'}${num(q('q_stp'))?' (Anzahl '+q('q_stp')+')':''}
+${art==='etw'?etwInfo(getState(),{}).filter(x=>x[0]!=='Stellplatz'&&x[0]!=='Miteigentumsanteil').map(x=>'- '+x[0]+': '+x[1]).join('\n'):''}
+${num(q('q_erstpreis'))?'- Ursprünglicher Kaufpreis'+(q('q_erstjahr')?' '+q('q_erstjahr'):'')+': '+fE(num(q('q_erstpreis')))+' (als Plausibilitätsanker berücksichtigen)':''}
+${q('q_brw_quelle')!=='ki'&&num(q('m_brw'))?'- Bodenrichtwert laut '+(q('q_brw_quelle')==='boris'?'BORIS-BW':'Gutachterausschuss')+': '+q('m_brw')+' €/m² (geprüft, bitte so übernehmen)':''}
+- Ist-Kaltmiete: ${q('q_miete')?q('q_miete')+' €/Monat':'k. A.'}
+${modPrompt()}
+- Besonderheiten: ${q('q_extras')||'keine'}
+${art==='zfh'?'- Zwei abgeschlossene Wohneinheiten':''}
+${HAUS.includes(art)?'- Bauweise: '+bauweise(getState()):''}
+${q('q_heizart')?'- Heizungsart: '+q('q_heizart'):''}
+${extraInfo(getState()).map(x=>'- '+x[0]+': '+x[1]).join('\n')}
+${balkTxt(getState())?'- Balkon/Terrasse: '+balkTxt(getState()):''}
+${q('q_dachform')?'- Dachform: '+q('q_dachform'):''}
+${q('q_denkmal')?'- Denkmalschutz: '+q('q_denkmal'):''}
+${HAUS.includes(art)&&num(q('q_gr_sep'))?'- davon separat bebaubare Teilfläche: '+q('q_gr_sep')+' m²':''}
+
+Regeln:
+- Nutze dein Wissen über das regionale Preisniveau dieser Stadt/Gemeinde und dieses Stadtteils. Erfinde keine konkreten Inserate, Quellen oder Zahlen von Gutachterausschüssen.
+- Vergleich: Beschreibe ein Referenzobjekt = typisches Durchschnittsobjekt derselben Objektart im selben Ort/Stadtteil, und gib dessen realistischen KAUFPREIS (Transaktion, nicht Angebotspreis) je m² Wohn-/Nutzfläche ohne Stellplätze als "basis_qm" an. Leite dann über 4–7 Zu-/Abschläge (in %, positiv wenn das Bewertungsobjekt BESSER als das Referenzobjekt ist) auf das Bewertungsobjekt über. Merkmale: Mikrolage, Baujahr/Modernisierung, Zustand, Ausstattung, Größe/Zuschnitt, Etage/Besonderheiten, ggf. Energie. Stellplätze NICHT einrechnen.
+- Bodenrichtwert in €/m² für die Lage (Wohnbauland bzw. passende Nutzung).
+${last&&last.stau>0?'- Der offene Sanierungsbedarf wird separat abgezogen. Setze den Zustand im Vergleich deshalb so an, als wären diese Mängel behoben – nicht doppelt abwerten.':''}
+${HAUS.includes(art)?'- Grundstück: Das Referenzobjekt hat ein ortsübliches Grundstück von '+(has(q('q_gr_ueb'))?num(q('q_gr_ueb')):GRUEB[art])+' m². Setze die Grundstücksgröße NICHT als Zu-/Abschlag an – Mehr-/Minderfläche und separat bebaubare Teilflächen berechnet das Tool getrennt über den Bodenwert.':''}
+- Berücksichtige alle oben genannten Angaben (Heizungsart inkl. absehbarer Pflichten nach dem Gebäudeenergiegesetz, Denkmalschutz mit Auflagen und steuerlichen Vorteilen, Dachform, Etage, Ausrichtung, Lärm, Balkon, Energie, Mängel, Stellplatz-Situation) als Zu-/Abschläge in "anpassungen". Fehlt ein Stellplatz und ist keiner möglich, setze dafür einen Abschlag an.
+- Wertrelevant sind besonders: Energieeffizienzklasse (auch bei Häusern), Vermietung (ein vermietetes Haus oder eine vermietete Wohnung ist für Selbstnutzer weniger wert – Abschlag je nach Miethöhe und Objektart), Rechte & Lasten wie Wohnrecht, Nießbrauch, Wegerecht oder Baulast (Abschlag), Ausbau- oder Bebauungsreserve (Zuschlag) sowie Extras wie PV-Anlage, Einbauküche oder Garten.${num(q('q_stp'))?' Garage und Carport werden über die Anzahl Stellplätze separat bewertet – dafür KEINEN Zuschlag ansetzen.':' Garage oder Carport (ohne separate Stellplatzbewertung) als Zuschlag berücksichtigen.'}
+- Fehlende Angaben (z. B. Energieausweis, Teilungserklärung, Hausgeld, Erhaltungsrücklage) sind normal und KEIN Grund für einen Hinweis: Setze dafür übliche Werte für Baujahr, Modernisierung und Zustand an, ohne pauschalen Abschlag, und nenne in "begruendung" in einem kurzen Satz, welche Annahmen du getroffen hast.
+- In "hinweise" nur objektiv auffällige oder deutlich wertrelevante Punkte nennen, keine fehlenden Unterlagen. Wiederhole keine Angaben, die bereits gemacht wurden. Höchstens 3 Hinweise, gern auch keiner.
+- Antworte NUR mit einem JSON-Objekt, ohne Text davor oder danach:
+{"vergleich":{"referenz":"kurze Beschreibung des Referenzobjekts","basis_qm":Zahl,"anpassungen":[{"merkmal":"…","bewertungsobjekt":"…","referenz":"…","prozent":Zahl}]},"marktpreis_von":Zahl,"marktpreis_bis":Zahl,"bodenrichtwert":Zahl,"stellplatz_wert":Zahl,"sicherheit":"niedrig|mittel|hoch","begruendung":"2-4 Sätze auf Deutsch","hinweise":["kurze Prüfhinweise auf Deutsch"]}`;
+  try{
+    const r=sampleFn?await sampleFn(prompt,{modelTier:'complex'}):{text:await askPaste(prompt)};
+    const t=r.text||'';const m=t.match(/\{[\s\S]*\}/);if(!m)throw {message:'Keine verwertbare Antwort'};
+    const d=JSON.parse(m[0]);
+    const put=(k,v,dec)=>{if(isFinite(+v)&&+v>0)setK(k,fN(+v,dec));};
+    let aq=NaN;const v=d.vergleich;
+    if(v&&+v.basis_qm>0){aq=+v.basis_qm;(v.anpassungen||[]).forEach(a=>{aq*=1+(+a.prozent||0)/100;});}
+    if(isFinite(aq))setK('m_qm',fN(Math.round(aq/10)*10));if(q('q_brw_quelle')==='ki')put('m_brw',d.bodenrichtwert);put('m_miete',d.miete_qm,2);put('m_lz',d.liegenschaftszins,2);if(isFinite(+d.sachwertfaktor)&&+d.sachwertfaktor>0){put('m_swf',d.sachwertfaktor,2);setK('m_swf_man','1');}put('m_stpw',d.stellplatz_wert);put('m_stpm',d.stellplatz_miete);
+    setK('ki_txt',JSON.stringify({vergleich:d.vergleich,sicherheit:d.sicherheit,begruendung:d.begruendung,hinweise:d.hinweise,marktpreis_von:d.marktpreis_von,marktpreis_bis:d.marktpreis_bis}));
+    sync('m_qm');calc();renderKi();toast('Vergleich & Marktdaten erstellt');
+  }catch(e){
+    if(e&&e.code==='abort'){}
+    else if(e&&e.code==='not_granted'){bs.forEach(b=>b.style.display='none');toast('Claude-Schätzung nicht freigegeben');}
+    else if(e&&e.code==='rate_limited')toast('Gerade zu viele Anfragen – bitte kurz warten');
+    else toast('Schätzung fehlgeschlagen'+(e&&e.message?': '+e.message:''));
+  }finally{bs.forEach((b,i)=>{b.disabled=false;b.textContent=lab[i];});}
+}
+$$('.kib').forEach(b=>b.onclick=runKi);
+function kiEdit(fn){let d=null;try{d=JSON.parse(getK('ki_txt')||'null');}catch(e){}if(!d||!d.vergleich)return;const v=d.vergleich;v.anpassungen=v.anpassungen||[];
+  fn(v);let aq=+v.basis_qm;v.anpassungen.forEach(a=>{aq*=1+(+a.prozent||0)/100;});
+  setK('ki_txt',JSON.stringify(d));if(isFinite(aq)&&aq>0)setK('m_qm',fN(Math.round(aq/10)*10));sync('m_qm');calc();}
+$('#autovgl').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.basis){kiEdit(v=>{const n=num(t.value);if(n>0)v.basis_qm=n;});return;}
+  if(t.dataset.ai!=null){const i=+t.dataset.ai,f=t.dataset.f;kiEdit(v=>{const a=v.anpassungen[i];if(!a)return;if(f==='prozent'){if(a.orig==null&&!a.own)a.orig=a.prozent;a.prozent=num(t.value);}else a[f]=t.value;});}});
+$('#autovgl').addEventListener('click',e=>{if(e.target.id==='aiadd')kiEdit(v=>v.anpassungen.push({merkmal:'Eigene Anpassung',bewertungsobjekt:'',referenz:'',prozent:0,own:true}));
+  const d=e.target.closest('[data-aidel]');if(d)kiEdit(v=>v.anpassungen.splice(+d.dataset.aidel,1));});
+function askPaste(prompt){return new Promise((res,rej)=>{
+  const ov=document.createElement('div');ov.className='modal';
+  ov.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>Vergleich mit Claude erstellen</h2>
+   <p class="hint"><b>1.</b> Anfrage kopieren und in einem Chat auf claude.ai einfügen. <b>2.</b> Claudes Antwort komplett kopieren und unten einfügen.</p>
+   <div class="actions" style="margin-top:0"><button class="btn pri" data-a="copy">Anfrage kopieren</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai öffnen ↗</a></div>
+   <label style="margin-top:16px">Antwort von Claude<textarea rows="7" placeholder='{"vergleich": … }'></textarea></label>
+   <div class="actions"><button class="btn pri" data-a="ok">Übernehmen</button><button class="btn" data-a="x">Abbrechen</button></div></div>`;
+  document.body.appendChild(ov);const ta=ov.querySelector('textarea');
+  const close=()=>ov.remove();
+  ov.addEventListener('click',async e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===ov||a==='x'){close();rej({message:'abgebrochen',code:'abort'});}
+    if(a==='copy'){try{await navigator.clipboard.writeText(prompt);toast('Anfrage kopiert – jetzt bei Claude einfügen');}catch(err){ta.value=prompt;ta.select();toast('Bitte manuell kopieren');}}
+    if(a==='ok'){if(!/\{[\s\S]*\}/.test(ta.value)){toast('Bitte die Antwort von Claude einfügen');return;}close();res(ta.value);}});});}
+if(STANDALONE){$$('.kib').forEach(b=>{b.style.display='';b.textContent=b.id==='kibtn'?'✦ Vergleich mit Claude erstellen (kopieren & einfügen)':'✦ Vergleich mit Claude erstellen';});}
+(async()=>{try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){sampleFn=s;$$('.kib').forEach(b=>b.style.display='');}}}catch(e){}})();
+
+/* ---------- Eigene Verkäufe (db) ---------- */
+let vdb=null,vdbRows=[],vdbLocal=false;
+function localDb(){const KEY=STORE+'_verkaeufe';let cbs=[];
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}};
+  const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){throw {code:'quota_exceeded'};}};
+  const snap=()=>{const a=load().sort((x,y)=>String(y.dat).localeCompare(String(x.dat)));const docs=a.map(r=>({id:r._id,exists:true,data:()=>r,metadata:{fromCache:false}}));return {docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false},docChanges:()=>[]};};
+  const fire=()=>{const sn=snap();cbs.forEach(c=>c(sn));};
+  const coll={orderBy:()=>coll,onSnapshot:n=>{cbs.push(n);setTimeout(()=>n(snap()),0);return ()=>{cbs=cbs.filter(c=>c!==n);};},
+    add:async d=>{const a=load();a.push({...d,_id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});save(a);fire();},
+    doc:id=>({delete:async()=>{save(load().filter(r=>r._id!==id));fire();}}),_all:load,_set:a=>{save(a);fire();}};
+  return {collection:()=>coll};}
+$('#vd_art').innerHTML=Object.entries(MEN).map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
+function plzOf(a){const m=String(a||'').match(/\b\d{5}\b/);return m?m[0]:'';}
+function vdbRender(){const tb=$('#vdb tbody');if(!tb)return;
+  tb.innerHTML=vdbRows.length?vdbRows.map(d=>{const r=d.data();const q=num(r.kp)/num(r.wfl);
+    return `<tr><td>${esc(r.adr)}${r.notiz?'<br><small style="color:var(--muted)">'+esc(r.notiz)+'</small>':''}</td><td>${esc(MEN[r.art]||r.art)}</td><td class="num">${fN(num(r.wfl),0)}</td><td class="num">${fE(num(r.kp))}</td><td class="num">${isFinite(q)?fN(q):'–'}</td><td>${esc(r.dat?r.dat.split('-').reverse().join('/'):'')}</td><td>${esc(r.bj||'')}</td><td><button class="btn x" data-vdel="${esc(d.id)}" title="löschen">✕</button></td></tr>`;}).join('')
+    :'<tr><td colspan="8" class="hint">Noch keine Verkäufe gespeichert.</td></tr>';}
+(async()=>{let t=null;try{if(window.claude&&claude.use){vdb=await claude.use('db');}}catch(e){vdb=null;}
+  const st=$('#vdbstate');
+  if(!vdb){vdb=localDb();vdbLocal=true;}
+  $('#vdbio').style.display=vdbLocal?'':'none';
+  $('#vdbbody').style.display='';st.textContent='Lade gespeicherte Verkäufe …';
+  t=setTimeout(()=>{st.textContent='Die gespeicherten Verkäufe sind gerade nicht erreichbar.';},10000);
+  vdb.collection('verkaeufe').orderBy('dat','desc').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);}st.textContent=s.size?s.size+' Verkäufe gespeichert':'';vdbRows=s.docs;vdbRender();},
+    e=>{clearTimeout(t);st.textContent='Verkäufe konnten nicht geladen werden.';});})();
+$('#vd_exp').onclick=()=>{const c=vdb&&vdb.collection('x');if(!c||!c._all)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c._all(),null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='Verkaeufe-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
+$('#vd_imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;const c=vdb.collection('x');const cur=c._all();const ids=new Set(cur.map(r=>r._id));
+  const add=a.filter(r=>r&&num(r.kp)>0&&num(r.wfl)>0&&!ids.has(r._id)).map(r=>({...r,_id:r._id||('v'+Math.random().toString(36).slice(2))}));c._set(cur.concat(add));toast(add.length+' Verkäufe importiert');}catch(err){toast('Datei konnte nicht gelesen werden');}e.target.value='';};
+$('#vd_fromobj').onclick=()=>{const S=getState();$('#vd_adr').value=S.q_adresse||'';$('#vd_art').value=S.q_art;$('#vd_wfl').value=S.q_wfl||'';$('#vd_bj').value=S.q_bj||'';$('#vd_zu').value=S.q_zustand||'normal';
+  const d=new Date();$('#vd_dat').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');toast('Objektdaten übernommen – Kaufpreis eintragen');$('#vd_kp').focus();};
+$('#vd_add').onclick=async()=>{if(!vdb)return;const r={adr:$('#vd_adr').value.trim(),art:$('#vd_art').value,wfl:num($('#vd_wfl').value),kp:num($('#vd_kp').value),dat:$('#vd_dat').value,bj:$('#vd_bj').value.trim(),zustand:$('#vd_zu').value,notiz:$('#vd_not').value.trim(),plz:plzOf($('#vd_adr').value)};
+  if(!r.wfl||!r.kp||!r.dat){toast('Bitte Fläche, Kaufpreis und Verkaufsmonat eintragen');return;}
+  const b=$('#vd_add');b.disabled=true;
+  try{await vdb.collection('verkaeufe').add(r);['#vd_adr','#vd_wfl','#vd_kp','#vd_bj','#vd_not'].forEach(id=>$(id).value='');toast('Verkauf gespeichert');}
+  catch(e){toast(e&&e.code==='quota_exceeded'?'Datenbank voll – bitte alte Einträge löschen':'Speichern nicht möglich');}finally{b.disabled=false;}};
+$('#vdb').addEventListener('click',async e=>{const d=e.target.closest('[data-vdel]');if(!d||!vdb)return;
+  if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Löschen?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕';}},3000);return;}
+  try{await vdb.collection('verkaeufe').doc(d.dataset.vdel).delete();toast('Gelöscht');}catch(err){toast('Löschen nicht möglich');}});
+$('#vd_use').onclick=()=>{const S=getState();const art=S.q_art,w=num(S.q_wfl),plz=plzOf(S.q_adresse);
+  const fl=(num(S.vdb_fl)||30)/100,maxJ=num(S.vdb_jahre)||5,idx=num(S.vdb_idx)/100,now=new Date();
+  const hits=vdbRows.map(d=>d.data()).filter(r=>{if(r.art!==art)return false;if(w&&Math.abs(num(r.wfl)-w)/w>fl)return false;
+    const [y,m]=String(r.dat||'').split('-').map(Number);if(!y)return false;const mon=(now.getFullYear()-y)*12+(now.getMonth()+1-(m||6));if(mon/12>maxJ)return false;
+    if(S.vdb_plz!=='0'&&plz&&r.plz&&r.plz!==plz)return false;r._mon=mon;return true;});
+  if(!hits.length){toast('Keine passenden Verkäufe gefunden – Filter lockern');return;}
+  const keep=vgl.filter(r=>num(r.kp)>0&&!String(r.bez).startsWith('Eigener Verkauf'));
+  const add=hits.map(r=>({...blankV(),typ:'kauf',bez:'Eigener Verkauf: '+(r.adr||'')+' ('+r.dat.split('-').reverse().join('/')+(r.bj?', Bj. '+r.bj:'')+')',kp:String(r.kp),fl:String(r.wfl),zeit:fN((Math.pow(1+idx,Math.max(r._mon,0)/12)-1)*100,1)}));
+  vgl=keep.concat(add);renderVgl();calc();$('#manvgl').open=true;toast(add.length+' eigene Verkäufe als Vergleich übernommen');showTab('vergleich');};
+
+/* ---------- PDF-Export ---------- */
+function reportModel(){
+  const R=last,S=R.S||getState();const B=[];
+  const d=has(S.stichtag)?new Date(S.stichtag).toLocaleDateString('de-DE'):'';
+  B.push({t:'kicker',s:'Markteinschätzung'+(d?' · Stichtag '+d:'')});
+  B.push({t:'title',s:S.bez||MEN[R.art]});
+  const sub=[S.adresse,S.auftraggeber?'Auftraggeber: '+S.auftraggeber:''].filter(Boolean).join(' · ');
+  if(sub)B.push({t:'sub',s:sub});
+  B.push({t:'h',s:'Ergebnis'});
+  B.push({t:'big',s:isFinite(R.mwr)?'Marktwert '+fE(R.mwr):'Marktwert –'});
+  const E=[['Wertspanne',isFinite(R.mwr)?fE(R.lo)+' – '+fE(R.hi):'–'],['Empfohlener Angebotspreis',isFinite(R.mwr)?fE(R.ang):'–',1]];
+  if(R.wfl&&isFinite(R.mwr))E.push(['Wert je m²',fE(R.mwr/R.wfl)]);
+  B.push({t:'kv',rows:E});
+  const O=[['Objektart',MEN[R.art]]];
+  if(R.wfl)O.push(['Wohn-/Nutzfläche',fN(R.wfl,1)+' m²']);
+  if(has(S.baujahr))O.push(['Baujahr'+(has(S.fiktivbj)?' (fiktiv)':''),S.baujahr+(has(S.fiktivbj)?' ('+S.fiktivbj+')':'')]);
+  O.push(['Zustand',S.zustand]);
+  if(HAUS.includes(R.art))O.push(['Bauweise',bauweise(S)]);
+  if(S.q_dachform)O.push(['Dachform',S.q_dachform]);
+  if(S.q_heizart)O.push(['Heizungsart',S.q_heizart]);
+  extraInfo(S).forEach(x=>O.push(x));
+  if(balkTxt(S))O.push(['Balkon / Terrasse',balkTxt(S)]);
+  if(S.q_denkmal)O.push(['Denkmalschutz',S.q_denkmal]);
+  if(R.bw)O.push(['Bodenwert ('+fN(R.flAns,1)+' m² × '+fE(num(S.brw))+'/m²)',fE(R.bw)]);
+  if(R.grd){O.push(['Grundstück (ortsüblich '+fN(R.grd.ueb)+' m²'+(R.grd.sep?', davon '+fN(R.grd.sep)+' m² separat bebaubar':'')+')',fN(R.grd.grund)+' m²']);O.push(['Zu-/Abschlag Grundstücksgröße',fE(R.grd.adj)]);}
+  B.push({t:'h',s:'Objekt'},{t:'kv',rows:O});
+  {const V=[];if(isFinite(R.vf))V.push(['Vergleichsfaktor'+(R.vglN?' ('+R.vglN+' Vergleichsobjekte)':''),fE(R.vf)+'/m²']);V.push(['Vergleichswert',fE(R.vw)]);
+   B.push({t:'h',s:'Vergleichswertverfahren'},{t:'kv',rows:V});}
+  if(R.autoTxt)B.push({t:'p',s:R.autoTxt});
+  const EI=etwInfo(S,R);if(EI.length)B.push({t:'h',s:'Details Eigentumswohnung'},{t:'kv',rows:EI});
+  const ot=etwOffenTxt(S);if(ot)B.push({t:'p',s:ot,muted:1});
+  if(R.mod){const M2=[['Modernisierungsgrad',R.mod.stufe]];BT.forEach(([k,l])=>{const t=btTxt(S,k);if(t)M2.push([l,t]);});
+    if(R.stau>0)M2.push(['Offener Sanierungsbedarf (abgezogen)',fE(R.stau),1]);
+    B.push({t:'h',s:'Zustand & Modernisierung'},{t:'kv',rows:M2});}
+  if(has(S.q_extras))B.push({t:'h',s:'Besonderheiten'},{t:'p',s:S.q_extras});
+  B.push({t:'gap'},{t:'p',s:'Diese Markteinschätzung dient der Preisfindung im Rahmen der Vermarktung und ersetzt kein Verkehrswertgutachten nach § 194 BauGB. Grundlage sind die übermittelten Objektdaten sowie Marktdaten zum Stichtag.',muted:1});
+  return B;
+}
+const WA={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159,0x2212:45,0x00A0:32,0x202F:32,0x2009:32,0x2011:45};
+function pdfStr(t){let o='';t=String(t).replace(/≤/g,'bis').replace(/≥/g,'ab');for(const ch of t){let c=ch.codePointAt(0);if(WA[c]!=null)c=WA[c];else if(c>255)c=63;
+  if(c===40||c===41||c===92)o+='\\'+String.fromCharCode(c);else if(c<32||c>126)o+='\\'+c.toString(8).padStart(3,'0');else o+=String.fromCharCode(c);}return o;}
+const mctx=document.createElement('canvas').getContext('2d');
+function tw(t,size,bold){mctx.font=(bold?'bold ':'')+size+'px Helvetica, Arial, "Liberation Sans", sans-serif';return mctx.measureText(String(t)).width;}
+function wrapTxt(t,size,bold,maxw){const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const c=line?line+' '+w:w;if(line&&tw(c,size,bold)>maxw){out.push(line);line=w;}else line=c;});out.push(line);});return out;}
+function buildPdf(blocks,title){
+  const W=595.28,H=841.89,M=56,FOOT=40;const pages=[];let ops;let y;
+  const newPage=()=>{ops=[];pages.push(ops);y=H-M;};newPage();
+  const need=h=>{if(y-h<M+FOOT/2)newPage();};
+  const DARK='0.11 0.14 0.16 rg',MUTED='0.42 0.45 0.47 rg',ACC='0.12 0.31 0.37 rg';
+  const txt=(x,yy,t,size,bold,col)=>ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+(col||DARK)+' '+x.toFixed(2)+' '+yy.toFixed(2)+' Td ('+pdfStr(t)+') Tj ET');
+  const ln=(x1,y1,x2,y2,w,col)=>ops.push((col||'0.86 0.85 0.82')+' RG '+(w||0.5)+' w '+x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S');
+  const CW=W-2*M;
+  blocks.forEach(b=>{
+    if(b.t==='kicker'){need(16);txt(M,y,b.s.toUpperCase(),8.5,true,ACC);y-=22;}
+    else if(b.t==='title'){wrapTxt(b.s,19,true,CW).forEach(l=>{need(24);txt(M,y,l,19,true);y-=24;});}
+    else if(b.t==='sub'){wrapTxt(b.s,10,false,CW).forEach(l=>{need(14);txt(M,y,l,10,false,MUTED);y-=14;});y-=4;}
+    else if(b.t==='h'){y-=12;need(34);txt(M,y,b.s.toUpperCase(),8.5,true,ACC);y-=7;ln(M,y,W-M,y,0.8,'0.12 0.31 0.37');y-=15;}
+    else if(b.t==='big'){need(30);txt(M,y-6,b.s,22,true);y-=34;}
+    else if(b.t==='gap'){y-=10;}
+    else if(b.t==='p'){wrapTxt(b.s,9.5,false,CW).forEach(l=>{need(13);txt(M,y,l,9.5,false,b.muted?MUTED:DARK);y-=13;});y-=4;}
+    else if(b.t==='kv'){const lw=CW*0.56,vw=CW-lw-12;b.rows.forEach(r=>{const bold=!!r[2];const L=wrapTxt(r[0],10,bold,lw),V=wrapTxt(r[1]??'',10,bold,vw);const n=Math.max(L.length,V.length);need(n*13+8);
+      for(let i=0;i<n;i++){if(L[i])txt(M,y,L[i],10,bold);if(V[i])txt(W-M-tw(V[i],10,bold),y,V[i],10,bold);y-=13;}ln(M,y+6,W-M,y+6);y-=6;});}
+  });
+  const stamp=new Date().toLocaleDateString('de-DE');
+  pages.forEach((p,i)=>{ops=p;txt(M,M/2,'Markteinschätzung · erstellt am '+stamp,8,false,MUTED);const pg='Seite '+(i+1)+' von '+pages.length;txt(W-M-tw(pg,8,false),M/2,pg,8,false,MUTED);});
+  const objs=[];const add=o=>{objs.push(o);return objs.length;};
+  const cat=add(''),pgs=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const info=add('<< /Title ('+pdfStr(title||'Markteinschätzung')+') /Producer (Immobilienwertermittlung) >>');
+  const kids=[];
+  pages.forEach(p=>{const c=p.join('\n');const ci=add('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
+    kids.push(add('<< /Type /Page /Parent '+pgs+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 '+f1+' 0 R /F2 '+f2+' 0 R >> >> /Contents '+ci+' 0 R >>'));});
+  objs[cat-1]='<< /Type /Catalog /Pages '+pgs+' 0 R >>';
+  objs[pgs-1]='<< /Type /Pages /Kids ['+kids.map(k=>k+' 0 R').join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n';const off=[];
+  objs.forEach((o,i)=>{off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n';});
+  const xr=out.length;
+  out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root '+cat+' 0 R /Info '+info+' 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
+  return out;
+}
+let dlNs=null;
+if(STANDALONE)$$('.pdf-btn').forEach(b=>b.style.display='');
+(async()=>{try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){dlNs=d;$$('.pdf-btn').forEach(b=>b.style.display='');}}}catch(e){}})();
+async function savePdf(){
+  const today=new Date();const iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const sf=document.querySelector('[data-k="stichtag"]');if(sf&&sf.value!==iso){sf.value=iso;sf.dispatchEvent(new Event('input',{bubbles:true}));}
+  calc();const S=last.S||getState();const t=S.bez||MEN[last.art];
+  const name=('Markteinschaetzung '+t).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim().slice(0,90)+'.pdf';
+  if(!dlNs){const out=buildPdf(reportModel(),'Markteinschätzung – '+t);const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;
+    const url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('PDF gespeichert');return;}
+  try{await dlNs.save({filename:name,data:buildPdf(reportModel(),'Markteinschätzung – '+t)});toast('PDF gespeichert');}
+  catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited'){toast('Bitte kurz warten und erneut versuchen');return;}
+    if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)){$$('.pdf-btn').forEach(b=>b.style.display='none');}
+    toast('PDF-Download nicht möglich');}
+}
+$$('.pdf-btn').forEach(b=>b.onclick=savePdf);
+
+/* ---------- UI ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);}catch(e){$('#io').value=t;showTab('speichern');toast('Kopieren nicht erlaubt – Text steht im Exportfeld');}}
+function showTab(t){if(t==='schnell'){goStep(1);return;}const sec=$('#t-'+t);if(!sec)return;const st=sec.closest('.step');if(st)goStep(+st.dataset.step,true);const f=sec.closest('details.fold');if(f)f.open=true;if(t==='speichern')renderSaves();if(t==='schnell')window.scrollTo({top:0,behavior:'smooth'});else setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),30);}
+$$('details.fold').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&d.id==='f-save')renderSaves();}));
+$('#save2').onclick=()=>$('#save').click();
+$('#copy2').onclick=()=>copy(reportText(),'Bericht kopiert');
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(/^[qmb]_/.test(k))sync(k);calc();});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)showTab(g.dataset.go);});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||e.target.tagName!=='SELECT')return;if(/^[qmb]_/.test(k))sync(k);calc();});
+$('#objektart').addEventListener('change',()=>{setK('q_art',$('#objektart').value);sync('q_art');});
+$('#stdw').onclick=()=>{const w=STDW[$('#objektart').value];$('[data-k=g_v]').value=w[0];$('[data-k=g_e]').value=w[1];$('[data-k=g_s]').value=w[2];calc();};
+$('#bgfest').onclick=()=>{const w=num($('[data-k=wfl]').value);if(!w){toast('Erst Wohnfläche eintragen');return;}$('[data-k=s_bgf]').value=fN(w*1.55);calc();};
+$('#copyrep').onclick=()=>copy(reportText(),'Bericht kopiert');
+
+/* Speichern */
+function loadAll(){try{return JSON.parse(localStorage.getItem(STORE)||'[]');}catch(e){return null;}}
+function saveAll(a){try{localStorage.setItem(STORE,JSON.stringify(a));return true;}catch(e){return false;}}
+function renderSaves(){
+  const a=loadAll();
+  if(a===null){$('#savelist').innerHTML='<p class="hint" style="margin-top:12px">Speichern ist in dieser Ansicht nicht verfügbar – bitte Export nutzen.</p>';return;}
+  $('#savelist').innerHTML=a.length?a.map((s,i)=>`<div class="it"><div><b>${esc(s.name)}</b><small>${esc(s.adresse||'')} · ${s.mw?fE(s.mw):'–'} · gespeichert ${new Date(s.ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</small></div><div style="display:flex;gap:6px"><button class="btn sm" data-load="${i}">Laden</button><button class="btn sm x" data-rm="${i}">Löschen</button></div></div>`).join(''):'<p class="hint" style="margin-top:12px">Noch keine Bewertungen gespeichert.</p>';
+}
+$('#save').onclick=()=>{
+  const a=loadAll(); if(a===null){toast('Speichern nicht verfügbar');return;}
+  const st=getState(); const name=st.bez||st.adresse||'Bewertung '+new Date().toLocaleDateString('de-DE');
+  const i=a.findIndex(x=>x.name===name);
+  const rec={name,adresse:st.adresse,mw:last.mwr,ts:Date.now(),state:st};
+  if(i>=0)a[i]=rec;else a.unshift(rec);
+  saveAll(a)?toast(i>=0?'Aktualisiert: '+name:'Gespeichert: '+name):toast('Speichern fehlgeschlagen');renderSaves();
+};
+$('#savelist').addEventListener('click',e=>{
+  const a=loadAll()||[];
+  const l=e.target.closest('[data-load]'),r=e.target.closest('[data-rm]');
+  if(l){setState(a[+l.dataset.load].state);toast('Geladen');showTab('schnell');}
+  if(r){if(r.dataset.sure){a.splice(+r.dataset.rm,1);saveAll(a);renderSaves();toast('Gelöscht');}else{r.dataset.sure=1;r.textContent='Wirklich?';setTimeout(()=>{if(r.isConnected){delete r.dataset.sure;r.textContent='Löschen';}},2500);}}
+});
+function neueBewertung(){setState({});sync('q_art');calc();if(typeof visited!=='undefined'){visited.clear();visited.add(1);}showTab('schnell');toast('Alle Angaben gelöscht – neue Bewertung');}
+$('#neu').onclick=neueBewertung;
+$$('.neu-btn').forEach(b=>{const lab=b.textContent;b.onclick=()=>{
+  if(b.dataset.sure){delete b.dataset.sure;b.textContent=lab;b.classList.remove('warn');neueBewertung();return;}
+  b.dataset.sure=1;b.textContent='Wirklich alles löschen?';b.classList.add('warn');
+  setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=lab;b.classList.remove('warn');}},3000);};});
+$('#exp').onclick=()=>{const t=JSON.stringify(getState());$('#io').value=t;copy(t,'Datensatz kopiert');};
+$('#imp').onclick=()=>{try{const s=JSON.parse($('#io').value);setState(s);toast('Importiert');showTab('schnell');}catch(e){toast('Ungültiger Datensatz');}};
+
+/* Auswahl als Tasten */
+function initPills(){
+  $$('select.pills').forEach(sel=>{
+    if(sel._pills)return;
+    const row=document.createElement('div');row.className='pillrow';
+    const hasEmpty=[...sel.options].some(op=>op.value==='');
+    [...sel.options].filter(op=>op.value!=='').forEach(op=>{
+      const b=document.createElement('button');b.type='button';b.textContent=op.text;b.dataset.v=op.value;
+      b.onclick=()=>{sel.value=(sel.value===op.value&&hasEmpty)?'':op.value;sel.dispatchEvent(new Event('change',{bubbles:true}));refreshPills();};
+      row.appendChild(b);});
+    sel.insertAdjacentElement('afterend',row);sel._pills=row;});
+  refreshPills();
+}
+function initChk(){$$('.chkgrp').forEach(g=>{if(g._init)return;g._init=1;const k=g.dataset.for;const inp=$(`[data-k=${k}]`);
+  g.dataset.opts.split('|').forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.dataset.v=o;
+    b.onclick=()=>{let cur=(inp.value||'').split(', ').filter(Boolean);
+      if(cur.includes(o))cur=cur.filter(x=>x!==o);else{cur.push(o);if(o==='keine')cur=['keine'];else cur=cur.filter(x=>x!=='keine');}
+      const ord=g.dataset.opts.split('|');cur.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));inp.value=cur.join(', ');inp.dispatchEvent(new Event('input',{bubbles:true}));};
+    g.appendChild(b);});});}
+function refreshChk(){$$('.chkgrp').forEach(g=>{const v=($(`[data-k=${g.dataset.for}]`).value||'').split(', ');[...g.children].forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));});}
+function refreshPills(){refreshChk();$$('select.pills').forEach(sel=>{if(sel._pills)[...sel._pills.children].forEach(b=>{const on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});});}
+initChk();initPills();
+if(STANDALONE&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+/* ---------- Schritte ---------- */
+const STEPS=[
+ {t:'Objekt',h:'Welches Objekt bewertest du?',p:'Die Grunddaten. Mit * markierte Felder brauchst du für den Marktwert.',k:['q_adresse','q_art','q_wfl','q_bj','q_zimmer','q_grund','q_mea'],more:[],cards:['#grdcard']},
+ {t:'Zustand',h:'Wie ist der Zustand?',p:'Tipp einfach an, was zutrifft. Details zu einzelnen Bauteilen sind optional.',k:['q_zustand','q_aus','q_mod','q_heizart','q_ea','q_ea_kwh'],more:['q_geschoss','q_dach','q_dachform','q_denkmal'],moreT:'Bauweise, Dach & Denkmalschutz',cards:['#modcard']},
+ {t:'Lage & Extras',h:'Lage, Ausstattung & Besonderheiten',p:'Alles optional – je mehr du angibst, desto genauer wird der Vergleich.',k:['q_lage','q_laerm','q_stp_sit','q_stp','q_balk','q_balk_n','q_balkon','q_ext'],more:['q_verm','q_miete','q_reserve','q_lasten','q_extras'],moreT:'Vermietung, Rechte & Lasten, Sonstiges',cards:['#etwcard']},
+ {t:'Marktwert',h:'Marktwert ermitteln',p:'Lass Claude den Vergleich erstellen oder trag den Marktpreis selbst ein. Darunter kannst du jede Annahme anpassen und eigene Verkäufe einbeziehen.',k:[],more:[],cards:[]},
+ {t:'Bericht',h:'Bericht & Speichern',p:'Als PDF herunterladen, als Text kopieren oder die Bewertung speichern.',k:[],more:[],cards:[]}];
+let curStep=1;const visited=new Set([1]);
+function goStep(n,noScroll){visited.add(curStep);curStep=Math.min(Math.max(n,1),STEPS.length);
+  $$('.step').forEach(x=>x.classList.toggle('on',+x.dataset.step===curStep));
+  $$('.steps button').forEach(b=>b.classList.toggle('on',+b.dataset.n===curStep));stepMarks();
+  if(curStep===5){const sv=$('#f-save');if(sv)renderSaves();}
+  if(!noScroll)window.scrollTo({top:0,behavior:'smooth'});}
+function stepMarks(){const S=getState();
+  const ok=[has(S.q_adresse)&&num(S.q_wfl)>0&&num(S.q_bj)>0, !!S.q_zustand&&!!S.q_aus, !!S.q_lage, num(S.m_qm)>0||(last&&isFinite(last.mwr)), false];
+  $$('.steps button').forEach(b=>b.classList.toggle('done',ok[+b.dataset.n-1]&&visited.has(+b.dataset.n)&&+b.dataset.n!==curStep));}
+(function buildWizard(){
+  const left=$('#t-schnell').parentNode;const first=$('#t-schnell .m-first');const lastCard=$('#t-schnell .m-last');const goBar=lastCard.nextElementSibling;
+  const nav=document.createElement('div');nav.className='steps';
+  nav.innerHTML=STEPS.map((x,i)=>`<button type="button" data-n="${i+1}"><span class="n"><span>${i+1}</span></span><span class="t">${x.t}</span></button>`).join('');
+  left.insertBefore(nav,left.firstChild);
+  const lab=k=>{const e=$(`[data-k="${k}"]`);return e?e.closest('label'):null;};
+  const panes=STEPS.map((x,i)=>{const sec=document.createElement('section');sec.className='step';sec.dataset.step=i+1;
+    sec.innerHTML=`<div class="card stephead"><h2>${x.h}</h2><p class="hint">${x.p}</p><div class="grid"></div>${x.more.length?`<details class="more"><summary>${x.moreT}</summary><div class="grid"></div></details>`:''}</div>`;
+    left.insertBefore(sec,$('#t-schnell'));
+    const g=sec.querySelector('.grid'),gm=sec.querySelector('.more .grid');
+    x.k.forEach(k=>{const l=lab(k);if(l)g.appendChild(l);});x.more.forEach(k=>{const l=lab(k);if(l)gm.appendChild(l);});
+    x.cards.forEach(c=>{const e=$(c);if(e)sec.appendChild(e);});return sec;});
+  // Reste aus der alten Karte in Schritt 3 übernehmen
+  [...first.querySelectorAll('.grid>label')].forEach(l=>panes[2].querySelector('.more .grid').appendChild(l));
+  ['q_adresse','q_wfl','q_bj'].forEach(k=>{const l=lab(k);if(l&&l.firstChild&&l.firstChild.nodeType===3){const sp=document.createElement('span');sp.className='req';sp.textContent=l.firstChild.textContent.trim();l.replaceChild(sp,l.firstChild);}});
+  // Schritt 4: Marktdaten + Rechenwege
+  const h4=panes[3].querySelector('.stephead');h4.appendChild(lastCard.querySelector('.grid'));
+  const kibtn=$('#kibtn');kibtn.classList.add('kib');h4.insertBefore(kibtn,h4.querySelector('.grid'));kibtn.style.margin='4px 0 18px';
+  [...lastCard.querySelectorAll('input[type=hidden]')].forEach(i=>h4.appendChild(i));h4.appendChild($('#kiout'));
+  const vgBtns=goBar;vgBtns.querySelector('[data-go=bericht]')?.remove();vgBtns.style.margin='0 0 18px';panes[3].appendChild(vgBtns);
+  const fd=$('#f-detail');fd.querySelector('summary').innerHTML='Vergleich, eigene Verkäufe & Feinjustierung <small>jede Annahme anpassen</small>';panes[3].appendChild(fd);
+  // Schritt 5: Bericht + Speichern
+  const rep=$('#t-bericht');const fb=$('#f-bericht');panes[4].appendChild(rep);fb.remove();rep.querySelector('.card h2').textContent='Kurzbericht';
+  panes[4].querySelector('.stephead').remove();
+  panes[4].appendChild($('#f-save'));
+  $('#t-schnell').remove();
+  // Schritt-Navigation unten
+  panes.forEach((p,i)=>{const d=document.createElement('div');d.className='stepnav';
+    d.innerHTML=(i?`<button class="btn" data-step-go="${i}">← Zurück</button>`:'<span></span>')+(i<STEPS.length-1?`<button class="btn pri" data-step-go="${i+2}">Weiter: ${STEPS[i+1].t} →</button>`:'');p.appendChild(d);});
+  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)goStep(+b.dataset.n);});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-step-go]');if(b)goStep(+b.dataset.stepGo);});
+  $('aside .actions [data-go=bericht]')?.setAttribute('data-step-go','5');$('aside .actions [data-go=bericht]')?.removeAttribute('data-go');
+  goStep(1,true);
+})();
+
+/* Start */
+let draft=null; try{draft=JSON.parse(localStorage.getItem(STORE+'_draft3')||'null');}catch(e){}
+setState(draft||{});if(!draft){sync('q_art');calc();}
+})();
+</script>
+</body>
+</html>
