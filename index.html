@@ -1460,7 +1460,11 @@ function initChk(){$$('.chkgrp').forEach(g=>{if(g._init)return;g._init=1;const k
 function refreshChk(){$$('.chkgrp').forEach(g=>{const v=($(`[data-k=${g.dataset.for}]`).value||'').split(', ');[...g.children].forEach(b=>b.classList.toggle('on',v.includes(b.dataset.v)));});}
 function refreshPills(){refreshChk();$$('select.pills').forEach(sel=>{if(sel._pills)[...sel._pills.children].forEach(b=>{const on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});});}
 initChk();initPills();
-if(STANDALONE&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if(STANDALONE&&'serviceWorker' in navigator&&location.protocol==='https:'){
+  // Neue Version: sobald der neue Offline-Speicher übernimmt, Seite einmal neu laden (Eingaben bleiben als Entwurf erhalten)
+  const hadSw=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSw&&!reloaded){reloaded=true;location.reload();}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}
 /* ---------- Schritte ---------- */
 const STEPS=[
  {t:'Objekt',h:'Welches Objekt bewertest du?',p:'Die Grunddaten. Mit * markierte Felder brauchst du für den Marktwert.',k:['q_adresse','q_art','q_wfl','q_nfl','q_bj','q_zimmer'],more:[],cards:['#grdcard']},
