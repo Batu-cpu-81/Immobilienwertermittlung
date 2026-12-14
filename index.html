@@ -1338,7 +1338,7 @@ async function readXlsx(buf){const get=await zipOpen(buf);const P=s=>new DOMPars
     else if(v){val=v.textContent;if(!ty||ty==='n')val={n:parseFloat(val)};}
     a[r?col(r):i]=val;});const rn=+row.getAttribute('r');rows[rn>0?rn-1:ri]=a;});
   return rows;}
-function readCsv(buf){let s=new TextDecoder('utf-8').decode(buf);if(s.includes('�'))s=new TextDecoder('windows-1252').decode(buf);
+function readCsv(buf){let s=new TextDecoder('utf-8').decode(buf);if(s.includes('\uFFFD'))s=new TextDecoder('windows-1252').decode(buf);
   s=s.replace(/^﻿/,'').replace(/^sep=.?\r?\n/i,'');
   const h=s.split(/\r?\n/).find(l=>l.trim())||'';const d=[';','\t',','].map(c=>[c,h.split(c).length]).sort((x,y)=>y[1]-x[1])[0][0];
   const rows=[];let row=[],f='',q=false;
