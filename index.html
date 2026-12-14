@@ -223,7 +223,7 @@ aside .card{padding:18px}
 
   <div class="card" id="etwcard">
     <h2>Details Eigentumswohnung <small style="font-weight:400;color:var(--muted);font-size:13px">alles optional</small></h2>
-    <p class="hint">Trag ein, was du weißt. Leere Felder sind kein Problem: Für fehlende Unterlagen wie Energieausweis oder Teilungserklärung setzt Claude übliche Werte für Baujahr und Zustand an und nennt das im Kurzbericht als Annahme.</p>
+    <p class="hint" id="etwhint">Trag ein, was du weißt. Leere Felder sind kein Problem: Für fehlende Unterlagen wie Energieausweis oder Teilungserklärung setzt Claude übliche Werte für Baujahr und Zustand an und nennt das im Kurzbericht als Annahme.</p>
     <h3>Lage im Haus</h3>
     <div class="grid">
       <label>Etage<select data-k="q_etage" class="pills"><option value="">k. A.</option><option value="Souterrain">Souterrain</option><option value="Erdgeschoss">EG</option><option value="Obergeschoss">OG</option><option value="Dachgeschoss">DG</option><option value="Penthouse">Penthouse</option></select></label>
@@ -285,14 +285,14 @@ aside .card{padding:18px}
     </div>
     <p class="hint">Diese Werte bestimmen das Ergebnis am stärksten. Claude kann sie aus Adresse und Objektdaten schätzen – prüfe sie mit BORIS, Grundstücksmarktbericht und echten Vergleichsobjekten (unten unter „Rechenwege & Feinjustierung“).</p>
     <div class="grid">
-      <label><span id="lq_mqm_t">Preis je m² Wohnfläche</span> <small>(trägt Claude ein)</small><div class="unit"><input data-k="m_qm" inputmode="decimal"><span>€/m²</span></div></label>
-      <label id="lq_stpw">Wert je Stellplatz/Garage <small>(trägt Claude ein)</small><div class="unit"><input data-k="m_stpw" inputmode="decimal"><span>€</span></div></label>
+      <label><span id="lq_mqm_t">Preis je m² Wohnfläche</span> <small id="lq_mqm_s">(trägt Claude ein)</small><div class="unit"><input data-k="m_qm" inputmode="decimal"><span>€/m²</span></div></label>
+      <label id="lq_stpw">Wert je Stellplatz/Garage <small id="lq_stpw_s">(trägt Claude ein)</small><div class="unit"><input data-k="m_stpw" inputmode="decimal"><span>€</span></div></label>
     </div>
     <div id="s4res"></div>
     <input type="hidden" data-k="ki_txt"><input type="hidden" data-k="q_brw_quelle"><input type="hidden" data-k="m_swf_man"><input type="hidden" data-k="m_miete"><input type="hidden" data-k="m_lz"><input type="hidden" data-k="m_swf"><input type="hidden" data-k="m_stpm">
     <div id="kiout"></div>
   </div>
-  <div class="actions" style="margin:-4px 0 18px"><span class="hint" style="width:100%;margin:0;font-size:13px;color:var(--muted)">Optional – für einen noch genaueren Wert:</span><button class="btn" data-go="vdb">Eigene Verkäufe →</button><button class="btn" data-go="vergleich">Echte Vergleichsobjekte ergänzen →</button><button class="btn" data-go="bericht">Kurzbericht ansehen →</button></div>
+  <div class="actions" style="margin:-4px 0 18px"><span class="hint" style="width:100%;margin:0;font-size:13px;color:var(--muted)">Mehr Möglichkeiten:</span><button class="btn" data-go="vdb">Eigene Verkäufe →</button><button class="btn" data-go="vergleich">Echte Vergleichsobjekte ergänzen →</button><button class="btn" data-go="bericht">Kurzbericht ansehen →</button></div>
 </section>
 
 <details class="fold" id="f-detail"><summary>Rechenwege & Feinjustierung <small>Objekt & Boden · Vergleichswert · Spanne & Angebotspreis</small></summary>
@@ -362,12 +362,12 @@ aside .card{padding:18px}
       <h2>Vergleichswertverfahren</h2>
       <button class="btn pri kib" style="display:none">✦ Vergleich von Claude erstellen</button>
     </div>
-    <p class="hint">Claude leitet den Vergleichsfaktor automatisch ab: Ausgangspunkt ist das typische Preisniveau vergleichbarer Objekte am Ort, angepasst über Zu-/Abschläge für Lage, Alter, Zustand, Ausstattung und Größe des Bewertungsobjekts. Du musst hier nichts eintragen.</p>
+    <p class="hint" id="vglhint">Claude leitet den Vergleichsfaktor automatisch ab: Ausgangspunkt ist das typische Preisniveau vergleichbarer Objekte am Ort, angepasst über Zu-/Abschläge für Lage, Alter, Zustand, Ausstattung und Größe des Bewertungsobjekts. Du musst hier nichts eintragen.</p>
     <div id="autovgl"></div>
     <div class="calc" id="c-vgl"></div>
     <details id="manvgl" style="margin-top:18px">
       <summary style="cursor:pointer;font-weight:600;font-size:14px">Eigene Vergleichsobjekte & Feinjustierung (optional)</summary>
-      <p class="hint" style="margin-top:8px">Echte Kaufpreise oder Inserate, die du eingibst (oder die ich dir im Chat recherchiere), ersetzen Claudes Ableitung. Zu-/Abschlag positiv, wenn das Bewertungsobjekt <em>besser</em> ist.</p>
+      <p class="hint" style="margin-top:8px" id="vglhint2">Echte Kaufpreise oder Inserate, die du eingibst (oder die ich dir im Chat recherchiere), ersetzen Claudes Ableitung. Zu-/Abschlag positiv, wenn das Bewertungsobjekt <em>besser</em> ist.</p>
       <div style="overflow-x:auto">
       <table id="vgl">
         <thead><tr><th style="width:26px"></th><th>Vergleichsobjekt</th><th>Art</th><th class="num">Kaufpreis €</th><th class="num">Fläche m²</th><th class="num">Lage %</th><th class="num">Zustand %</th><th class="num">Ausstatt. %</th><th class="num">Zeit %</th><th class="num">€/m² angepasst</th><th></th></tr></thead>
@@ -396,7 +396,7 @@ aside .card{padding:18px}
 <section class="tab" id="t-vdb">
   <div class="card">
     <h2>Eigene Verkäufe <small style="font-weight:400;color:var(--muted);font-size:13px">Vergleichsdatenbank</small></h2>
-    <p class="hint">Hier sammelst du echte Kaufpreise aus euren Verkäufen. Sie sind online gespeichert, auf jedem Gerät verfügbar und schlagen jede Schätzung. Mit „Passende übernehmen“ landen Verkäufe derselben Objektart mit ähnlicher Fläche als Vergleichsobjekte in der Berechnung. Ältere Verkäufe werden über die Preisentwicklung automatisch auf heute angepasst.</p>
+    <p class="hint" id="vdbhint">Hier sammelst du echte Kaufpreise aus euren Verkäufen. Sie sind online gespeichert, auf jedem Gerät verfügbar und schlagen jede Schätzung. Mit „Passende übernehmen“ landen Verkäufe derselben Objektart mit ähnlicher Fläche als Vergleichsobjekte in der Berechnung. Ältere Verkäufe werden über die Preisentwicklung automatisch auf heute angepasst.</p>
     <div id="vdbstate" class="hint"></div>
     <div id="vdbbody" style="display:none">
       <h3>Verkauf erfassen</h3>
@@ -663,8 +663,8 @@ function calc(){
    {const e=$('#lq_mqm_t'); if(e) e.textContent='Preis je m² '+flLabel(S.q_art);}
    {const e=$('#lq_stpw'); if(e) e.style.display=num(S.q_stp)>0?'':'none';}
    {const e=$('#grdfein'); if(e) e.style.display=haus?'':'none';}
-   {const e=$('#grdhint'); if(e) e.textContent=(haus?'Der Preis je m² Wohnfläche gilt für ein Haus mit ortsüblichem Grundstück. Ist das Grundstück größer oder kleiner, rechnet das Tool automatisch einen Zu- oder Abschlag. ':'')+'Bodenrichtwert z. B. aus BORIS-BW. Bleibt er leer, schätzt ihn Claude im Schritt Marktwert.';}
-   {const e=$('#lq_brw_info'); if(e) e.textContent=S.q_brw_quelle==='ki'&&num(S.m_brw)>0?'Schätzung von Claude – am besten mit BORIS-BW prüfen':'';}
+   {const e=$('#grdhint'); if(e) e.textContent=(haus?'Der Preis je m² Wohnfläche gilt für ein Haus mit ortsüblichem Grundstück. Ist das Grundstück größer oder kleiner, rechnet das Tool automatisch einen Zu- oder Abschlag. ':'')+'Bodenrichtwert z. B. aus BORIS-BW.'+(STANDALONE?'':' Bleibt er leer, schätzt ihn Claude im Schritt Marktwert.');}
+   {const e=$('#lq_brw_info'); if(e) e.textContent=!STANDALONE&&S.q_brw_quelle==='ki'&&num(S.m_brw)>0?'Schätzung von Claude – am besten mit BORIS-BW prüfen':'';}
    ['#lq_gesch','#lq_dach','#lq_reserve'].forEach(id=>{const e=$(id);if(e)e.style.display=HAUS.includes(S.q_art)?'':'none';});
    {const bj=S.q_balk==='ja'||(S.q_balk!=='nein'&&num(S.q_balkon)>0);['#lq_balk_n','#lq_balk_m'].forEach(id=>{const e=$(id);if(e)e.style.display=bj?'':'none';});}
    const ec=$('#etwcard'); if(ec) ec.style.display=etw?'':'none';
@@ -740,7 +740,7 @@ function calc(){
   let kd=null;try{kd=JSON.parse(S.ki_txt||'null');}catch(e){}
   let aq=NaN;const av=kd&&kd.vergleich;
   if(av&&+av.basis_qm>0){aq=+av.basis_qm;(av.anpassungen||[]).forEach(a=>{aq*=1+(+a.prozent||0)/100;});}
-  if(isFinite(aq)){
+  if(isFinite(aq)&&!STANDALONE){
     $('#autovgl').innerHTML=`<table><thead><tr><th>Merkmal</th><th>Bewertungsobjekt</th><th>Referenzobjekt</th><th class="num">Anpassung</th></tr></thead><tbody>
       <tr><td colspan="3"><b>Referenzobjekt:</b> ${esc(av.referenz||'')}</td><td class="num" style="white-space:nowrap"><input class="aiin" data-basis="1" value="${fN(+av.basis_qm)}" style="width:90px;font-weight:600"> €/m²</td></tr>
       ${(av.anpassungen||[]).map((a,i)=>a.own?`<tr><td><input class="aitxt" data-ai="${i}" data-f="merkmal" value="${esc(a.merkmal)}"></td><td colspan="2"><input class="aitxt" style="width:100%" data-ai="${i}" data-f="bewertungsobjekt" value="${esc(a.bewertungsobjekt||'')}" placeholder="Begründung"></td><td class="num" style="white-space:nowrap"><input class="aiin" data-ai="${i}" data-f="prozent" value="${fN(+a.prozent||0,1)}"> % <button class="btn x" data-aidel="${i}" title="entfernen">✕</button></td></tr>`
@@ -748,8 +748,15 @@ function calc(){
       <tr><td colspan="4"><button class="btn sm" id="aiadd">+ eigene Anpassung</button></td></tr>
       <tr><td colspan="3"><b>Abgeleiteter Vergleichsfaktor</b></td><td class="num"><b>${fE(aq)}/m²</b></td></tr></tbody></table>
       <p class="note" style="margin-top:8px">Ableitung durch Claude aus allgemeiner Marktkenntnis – keine Live-Daten oder echten Inserate. Alle Prozentwerte und der Ausgangswert lassen sich überschreiben, der Marktpreis wird sofort neu berechnet.${vals.length||has(S.vglman)?' <b>Wird derzeit durch eigene Vergleichsobjekte bzw. manuellen Wert ersetzt.</b>':''}</p>`;
-  } else $('#autovgl').innerHTML=(sampleFn||STANDALONE)?'<p class="hint">Noch kein Vergleich erstellt – oben auf „Marktwert mit Claude ermitteln“ tippen (Adresse und Wohnfläche aus Schritt 1 nötig).</p>':'<p class="hint">Automatischer Vergleich in dieser Ansicht nicht verfügbar – bitte oben den Preis je m² eintragen.</p>';
-  if(!vals.length&&num(S.m_qm)>0){vf=num(S.m_qm);vsrc=isFinite(aq)&&Math.abs(Math.round(aq/10)*10-vf)<1?'Claude-Vergleich':'selbst eingetragen';}
+  } else $('#autovgl').innerHTML=STANDALONE?'':sampleFn?'<p class="hint">Noch kein Vergleich erstellt – oben auf „Marktwert mit Claude ermitteln“ tippen (Adresse und Wohnfläche aus Schritt 1 nötig).</p>':'<p class="hint">Automatischer Vergleich in dieser Ansicht nicht verfügbar – bitte oben den Preis je m² eintragen.</p>';
+  let auto=null;try{auto=vdbMatch(S);}catch(e){}
+  R.auto=auto;R.vdbAuto=false;
+  if(!vals.length&&!(num(S.m_qm)>0)&&!has(S.vglman)&&auto&&auto.hits.length){
+    const q=auto.hits.map(h=>h.qm),srt=[...q].sort((a,b)=>a-b),mean=q.reduce((a,b)=>a+b,0)/q.length;
+    const med=srt.length%2?srt[(srt.length-1)/2]:(srt[srt.length/2-1]+srt[srt.length/2])/2;
+    vf=S.vglmeth==='median'?med:mean;vsrc='eigene Verkäufe';R.vdbAuto=true;R.vglN=q.length;
+    R.vglCv=Math.sqrt(q.reduce((a,b)=>a+(b-mean)**2,0)/q.length)/mean;}
+  if(!vals.length&&num(S.m_qm)>0){vf=num(S.m_qm);vsrc=!STANDALONE&&isFinite(aq)&&Math.abs(Math.round(aq/10)*10-vf)<1?'Claude-Vergleich':'selbst eingetragen';}
   if(has(S.vglman)){vf=num(S.vglman);vsrc='manuell';}
   let vw=NaN;
   if(isFinite(vf)&&wfl>0){
@@ -844,6 +851,7 @@ function calc(){
   // Automatische Gewichtung
   let autoTxt='';
   {const w=[isFinite(vw)?100:0,0,0];autoTxt=isFinite(vw)?'Der Marktwert ist im Vergleichswertverfahren ermittelt.':'';
+   if(autoTxt&&R.vdbAuto){const n=R.vglN;autoTxt+=' Grundlage '+(n===1?'ist 1 Verkauf eines vergleichbaren Objekts':'sind '+n+' Verkäufe vergleichbarer Objekte')+' (gleiche Objektart, ähnliche Fläche, letzte '+fN(num(S.vdb_jahre)||5)+' Jahre), zeitlich auf den Stichtag angepasst.';}
    setK('g_auto','1');setK('g_v',w[0]);setK('g_e',w[1]);setK('g_s',w[2]);S.g_v=String(w[0]);S.g_e=String(w[1]);S.g_s=String(w[2]);}
   // Ergebnis
   const ws=[['Vergleichswert',vw,num(S.g_v),'--v'],['Ertragswert',ew,num(S.g_e),'--e'],['Sachwert',sw,num(S.g_s),'--s']];
@@ -877,8 +885,16 @@ function calc(){
         (stau>0?row('− Offener Sanierungsbedarf',fE(-stau)):'')+
         row('Marktwert (gerundet)',fE(mwr),'tot')+
         row('Wertspanne',fE(lo)+' – '+fE(hi),'sub')+row('Empfohlener Angebotspreis',fE(ang),'sub')+'</div>';
+      if(R.vdbAuto){const H=auto.hits.slice().sort((a,b)=>a.r._mon-b.r._mon);
+        e.innerHTML+='<div class="mwl" style="margin-top:14px">Grundlage: '+(H.length===1?'1 eigener Verkauf':H.length+' eigene Verkäufe')+'</div><div class="calc" style="margin-top:4px">'+
+          H.slice(0,8).map(h=>row(esc(h.r.adr||h.r.plz||'Verkauf')+' · '+fN(num(h.r.wfl))+' m² · '+esc(String(h.r.dat||'').split('-').reverse().join('/')),fE(h.qm)+'/m²','sub')).join('')+
+          (H.length>8?row('… und '+(H.length-8)+' weitere','','sub'):'')+'</div>'+
+          '<p class="hint" style="margin-top:8px">'+(auto.wider?'In PLZ '+esc(auto.plz)+' gab es keinen passenden Verkauf – Verkäufe aus der Umgebung verwendet. ':'')+'Preise auf heute angepasst (Preisentwicklung '+fN(num(S.vdb_idx),1)+' % pro Jahr). <button class="btn sm" data-go="vdb">Verkäufe ansehen</button></p>';}
     } else if(!(wfl>0)) e.innerHTML='<p class="hint"><b>Noch kein Marktwert:</b> Trag in Schritt 1 die '+esc(flLabel(art))+' ein.</p>';
-    else e.innerHTML='<p class="hint"><b>Noch kein Marktwert:</b> Tippe oben auf „Marktwert mit Claude ermitteln“. Sobald der Preis je m² da ist, steht hier der Marktwert mit Rechenweg.</p>';}}
+    else{const ki=!STANDALONE&&sampleFn?'Tippe oben auf „Marktwert mit Claude ermitteln“ – oder: ':'';
+      e.innerHTML=!auto||!auto.total
+        ?'<p class="hint"><b>Noch kein Marktwert.</b> '+ki+'Importiere einmal eure Verkaufsliste unter „Eigene Verkäufe“ – danach rechnet die App hier automatisch. Oder trag oben den Preis je m² selbst ein.</p><div class="actions" style="margin-top:10px"><button class="btn sm pri" data-go="vdb">Eigene Verkäufe öffnen</button></div>'
+        :'<p class="hint"><b>Noch kein Marktwert.</b> '+ki+'Unter euren '+fN(auto.total)+' gespeicherten Verkäufen ist keiner passend (gleiche Objektart, Fläche ±'+fN(num(S.vdb_fl)||30)+' %, letzte '+fN(num(S.vdb_jahre)||5)+' Jahre). Trag oben den Preis je m² selbst ein – oder lockere die Suche unter „Eigene Verkäufe“.</p><div class="actions" style="margin-top:10px"><button class="btn sm" data-go="vdb">Eigene Verkäufe öffnen</button></div>';}}}
   // Sidebar
   $('#s-mw').textContent=isFinite(mwr)?fE(mwr):'–';{const mm=$('#mini-mw');if(mm)mm.textContent=$('#s-mw').textContent;}if(typeof stepMarks==='function')stepMarks();
   $('#s-span').textContent=isFinite(mwr)?'Spanne '+fE(lo)+' – '+fE(hi):'Werte eintragen, um zu starten';
@@ -1191,7 +1207,16 @@ function askPaste(prompt){return new Promise((res,rej)=>{
   ov.addEventListener('click',async e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===ov||a==='x'){close();rej({message:'abgebrochen',code:'abort'});}
     if(a==='copy'){try{await navigator.clipboard.writeText(prompt);toast('Anfrage kopiert – jetzt bei Claude einfügen');}catch(err){ta.value=prompt;ta.select();toast('Bitte manuell kopieren');}}
     if(a==='ok'){if(!/\{[\s\S]*\}/.test(ta.value)){toast('Bitte die Antwort von Claude einfügen');return;}close();res(ta.value);}});});}
-if(STANDALONE){$$('.kib').forEach(b=>{b.style.display='';b.textContent=b.id==='kibtn'?'✦ Marktwert mit Claude ermitteln (kopieren & einfügen)':'✦ Vergleich mit Claude erstellen';});}
+// GitHub-Version (STANDALONE): ohne Claude. Der Preis je m² kommt aus den eigenen Verkäufen (vdbMatch) oder wird selbst eingetragen.
+// askPaste()/runKi() bleiben im Code, die Claude-Knöpfe (.kib) sind dort aber ausgeblendet.
+if(STANDALONE){
+  const T=(id,s)=>{const e=$(id);if(e)e.textContent=s;};
+  T('#etwhint','Trag ein, was du weißt. Leere Felder sind kein Problem.');
+  T('#lq_mqm_s','(leer lassen = automatisch aus euren Verkäufen)');T('#lq_stpw_s','');
+  T('#vglhint','Der Vergleichsfaktor kommt automatisch aus euren eigenen Verkäufen – oder aus dem Preis je m², den du in Schritt 4 einträgst. Hier kannst du bei Bedarf einzelne Vergleichsobjekte ergänzen und anpassen.');
+  T('#vglhint2','Echte Kaufpreise oder Inserate, die du hier eingibst, haben Vorrang vor allen anderen Werten. Zu-/Abschlag positiv, wenn das Bewertungsobjekt besser ist.');
+  T('#vdbhint','Hier liegen die echten Kaufpreise aus euren Verkäufen. Die App sucht daraus automatisch passende Verkäufe (gleiche Objektart, ähnliche Fläche, letzte Jahre) und berechnet damit den Marktwert in Schritt 4. Ältere Verkäufe werden über die Preisentwicklung auf heute angepasst. Die Daten bleiben nur auf diesem Gerät.');
+}
 (async()=>{try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){sampleFn=s;$$('.kib').forEach(b=>b.style.display='');}}}catch(e){}})();
 
 /* ---------- Eigene Verkäufe (db) ---------- */
@@ -1217,7 +1242,7 @@ function vdbRender(){const tb=$('#vdb tbody');if(!tb)return;
   $('#vdbio').style.display=vdbLocal?'':'none';
   $('#vdbbody').style.display='';st.textContent='Lade gespeicherte Verkäufe …';
   t=setTimeout(()=>{st.textContent='Die gespeicherten Verkäufe sind gerade nicht erreichbar.';},10000);
-  vdb.collection('verkaeufe').orderBy('dat','desc').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);}st.textContent=s.size?s.size+' Verkäufe gespeichert':'';vdbRows=s.docs;vdbRender();},
+  vdb.collection('verkaeufe').orderBy('dat','desc').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);}st.textContent=s.size?s.size+' Verkäufe gespeichert':'';vdbRows=s.docs;vdbRender();calc();},
     e=>{clearTimeout(t);st.textContent='Verkäufe konnten nicht geladen werden.';});})();
 $('#vd_exp').onclick=()=>{const c=vdb&&vdb.collection('x');if(!c||!c._all)return;const url=URL.createObjectURL(new Blob([JSON.stringify(c._all(),null,1)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='Verkaeufe-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
@@ -1233,11 +1258,21 @@ $('#vd_add').onclick=async()=>{if(!vdb)return;const r={adr:$('#vd_adr').value.tr
 $('#vdb').addEventListener('click',async e=>{const d=e.target.closest('[data-vdel]');if(!d||!vdb)return;
   if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Löschen?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='✕';}},3000);return;}
   try{await vdb.collection('verkaeufe').doc(d.dataset.vdel).delete();toast('Gelöscht');}catch(err){toast('Löschen nicht möglich');}});
-$('#vd_use').onclick=()=>{const S=getState();const art=S.q_art,w=num(S.q_wfl),plz=plzOf(S.q_adresse);
+// Passende eigene Verkäufe: gleiche Objektart, Fläche ± vdb_fl %, nicht älter als vdb_jahre, gleiche PLZ (falls gewünscht).
+// Ohne Treffer in der PLZ wird automatisch die Umgebung genommen (wider=true). qm = Preis je m², zeitlich angepasst.
+function vdbMatch(S){
+  const art=S.q_art,w=num(S.q_wfl),plz=plzOf(S.q_adresse);
   const fl=(num(S.vdb_fl)||30)/100,maxJ=num(S.vdb_jahre)||5,idx=num(S.vdb_idx)/100,now=new Date();
-  const hits=vdbRows.map(d=>d.data()).filter(r=>{if(r.art!==art)return false;if(w&&Math.abs(num(r.wfl)-w)/w>fl)return false;
-    const [y,m]=String(r.dat||'').split('-').map(Number);if(!y)return false;const mon=(now.getFullYear()-y)*12+(now.getMonth()+1-(m||6));if(mon/12>maxJ)return false;
-    if(S.vdb_plz!=='0'&&plz&&r.plz&&r.plz!==plz)return false;r._mon=mon;return true;});
+  const all=vdbRows.map(d=>d.data());
+  const pick=usePlz=>all.filter(r=>{if(r.art!==art||!(num(r.wfl)>0&&num(r.kp)>0))return false;if(w&&Math.abs(num(r.wfl)-w)/w>fl)return false;
+    const [y,m]=String(r.dat||'').split('-').map(Number);if(!y)return false;r._mon=(now.getFullYear()-y)*12+(now.getMonth()+1-(m||6));if(r._mon/12>maxJ)return false;
+    const rp=r.plz||plzOf(r.adr);if(usePlz&&plz&&rp&&rp!==plz)return false;return true;})
+    .map(r=>({r,qm:num(r.kp)/num(r.wfl)*Math.pow(1+idx,Math.max(r._mon,0)/12)}));
+  const strict=S.vdb_plz!=='0';let hits=pick(strict),wider=false;
+  if(!hits.length&&strict&&plz){hits=pick(false);wider=hits.length>0;}
+  return {total:all.length,hits,wider,plz};}
+$('#vd_use').onclick=()=>{const S=getState();const idx=num(S.vdb_idx)/100;
+  const hits=vdbMatch(S).hits.map(h=>h.r);
   if(!hits.length){toast('Keine passenden Verkäufe gefunden – Filter lockern');return;}
   const keep=vgl.filter(r=>num(r.kp)>0&&!String(r.bez).startsWith('Eigener Verkauf'));
   const add=hits.map(r=>({...blankV(),typ:'kauf',bez:'Eigener Verkauf: '+(r.adr||'')+' ('+r.dat.split('-').reverse().join('/')+(r.bj?', Bj. '+r.bj:'')+')',kp:String(r.kp),fl:String(r.wfl),zeit:fN((Math.pow(1+idx,Math.max(r._mon,0)/12)-1)*100,1)}));
@@ -1413,7 +1448,7 @@ const STEPS=[
  {t:'Objekt',h:'Welches Objekt bewertest du?',p:'Die Grunddaten. Mit * markierte Felder brauchst du für den Marktwert.',k:['q_adresse','q_art','q_wfl','q_nfl','q_bj','q_zimmer'],more:[],cards:['#grdcard']},
  {t:'Zustand',h:'Wie ist der Zustand?',p:'Tipp einfach an, was zutrifft. Details zu einzelnen Bauteilen sind optional.',k:['q_zustand','q_aus','q_mod','q_heizart','q_ea','q_ea_kwh'],more:['q_geschoss','q_dach','q_dachform','q_denkmal'],moreT:'Bauweise, Dach & Denkmalschutz',cards:['#modcard']},
  {t:'Lage & Extras',h:'Lage, Ausstattung & Besonderheiten',p:'Alles optional – je mehr du angibst, desto genauer wird der Vergleich.',k:['q_lage','q_laerm','q_stp_sit','q_stp','q_balk','q_balk_n','q_balkon','q_ext'],more:['q_verm','q_miete','q_reserve','q_lasten','q_extras'],moreT:'Vermietung, Rechte & Lasten, Sonstiges',cards:['#etwcard']},
- {t:'Marktwert',h:'Marktwert',p:'Du musst nichts selbst rechnen. Die App berechnet den Marktwert für dich. Dafür braucht sie nur den üblichen Preis je m² in der Gegend – den holt Claude. Kennst du ihn schon (z. B. aus dem Grundstücksmarktbericht), kannst du ihn auch selbst eintragen.',k:[],more:[],cards:[]},
+ {t:'Marktwert',h:'Marktwert',p:STANDALONE?'Du musst nichts selbst rechnen. Die App sucht in euren eigenen Verkäufen passende Vergleichsobjekte und berechnet daraus den Marktwert. Kennst du einen besseren Preis je m² (z. B. aus dem Grundstücksmarktbericht), kannst du ihn auch selbst eintragen.':'Du musst nichts selbst rechnen. Die App berechnet den Marktwert für dich – aus euren eigenen Verkäufen oder mit dem Preis je m², den Claude ermittelt. Kennst du den Preis schon, kannst du ihn auch selbst eintragen.',k:[],more:[],cards:[]},
  {t:'Bericht',h:'Bericht & Speichern',p:'Als PDF herunterladen, als Text kopieren oder die Bewertung speichern.',k:[],more:[],cards:[]}];
 let curStep=1;const visited=new Set([1]);
 function goStep(n,noScroll){visited.add(curStep);curStep=Math.min(Math.max(n,1),STEPS.length);
@@ -1442,7 +1477,6 @@ function stepMarks(){const S=getState();
   // Schritt 4: Marktdaten + Rechenwege
   const h4=panes[3].querySelector('.stephead');h4.appendChild(lastCard.querySelector('.grid'));h4.appendChild($('#s4res'));
   const kibtn=$('#kibtn');kibtn.classList.add('kib');h4.insertBefore(kibtn,h4.querySelector('.grid'));kibtn.style.margin='4px 0 18px';
-  if(STANDALONE){const how=document.createElement('p');how.className='hint';how.innerHTML='<b>So geht’s:</b> Knopf antippen → „Anfrage kopieren“ → auf claude.ai einfügen und abschicken → Claudes Antwort komplett kopieren, hier einfügen und „Übernehmen“ antippen. Danach steht der Marktwert direkt darunter.';h4.insertBefore(how,kibtn);}
   [...lastCard.querySelectorAll('input[type=hidden]')].forEach(i=>h4.appendChild(i));h4.appendChild($('#kiout'));
   const vgBtns=goBar;vgBtns.querySelector('[data-go=bericht]')?.remove();vgBtns.style.margin='0 0 18px';panes[3].appendChild(vgBtns);
   const fd=$('#f-detail');fd.querySelector('summary').innerHTML='Vergleich, eigene Verkäufe & Feinjustierung <small>jede Annahme anpassen</small>';panes[3].appendChild(fd);

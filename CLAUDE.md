@@ -28,13 +28,29 @@ Live: https://batu-cpu-81.github.io/Immobilienwertermittlung/ (GitHub Pages, Bra
 
 Die gleiche Datei läuft auch als Artifact auf claude.ai. Dort gibt es
 `window.claude.use('sample' | 'downloads' | 'db')`. Diese Stellen **nicht entfernen**.
+Auf claude.ai bleibt der Knopf „Marktwert mit Claude ermitteln“ als Zusatz erhalten.
 
-Ohne claude.ai (`STANDALONE === true`) greifen Ersatzlösungen:
-- Claude-Vergleich per Kopieren & Einfügen (`askPaste()`),
-- PDF per Blob-Download (`savePdf()`),
-- eigene Verkäufe in `localStorage` mit Export/Import (`localDb()`).
+Die GitHub-Version (`STANDALONE === true`) zeigt **kein Claude**: keine Claude-Knöpfe, keine
+Claude-Hinweise. Dort gilt:
+- Der Preis je m² kommt **automatisch aus den eigenen Verkäufen** (`vdbMatch()`: gleiche Objektart,
+  Fläche ± `vdb_fl` %, nicht älter als `vdb_jahre`, gleiche PLZ – ohne Treffer automatisch die
+  Umgebung), zeitlich angepasst mit `vdb_idx` % pro Jahr. Oder der Makler trägt den Preis je m² selbst ein.
+- Rangfolge für den Vergleichsfaktor: eigene Vergleichsobjekte > manueller Wert > Feld
+  „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
+- PDF per Blob-Download (`savePdf()`).
+- Eigene Verkäufe in `localStorage` mit Export/Import (`localDb()`).
+- `askPaste()`/`runKi()` bleiben im Code, die Knöpfe (`.kib`) sind in dieser Version ausgeblendet.
 
 **Beide Wege müssen weiter funktionieren.**
+
+## Datenschutz
+
+- Das Repository und die GitHub-Pages-Seite sind **öffentlich**.
+- Verkaufsdaten, Kundendaten oder Kaufpreise **nie** in das Repository oder in `index.html` schreiben.
+  Verkaufslisten des Maklers werden nur als Importdatei (JSON) übergeben und bleiben auf seinen Geräten.
+- Format einer Importdatei: JSON-Array mit Objekten
+  `{adr, plz, art, wfl, kp, dat: "JJJJ-MM", bj, zustand, notiz}`; `art` ist einer der Schlüssel aus `MEN`
+  (etw, efh, zfh, bung, rh, rmh, mfh, wgh, gew), `kp` ohne Stellplatz.
 
 ## PDF-Bericht
 
