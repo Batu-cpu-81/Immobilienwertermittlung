@@ -539,7 +539,9 @@ aside .card{padding:18px}
         <label>Fläche ähnlich ±<div class="unit"><input data-k="vdb_fl" inputmode="decimal"><span>%</span></div></label>
         <label>Nicht älter als<div class="unit"><input data-k="vdb_jahre" inputmode="numeric"><span>Jahre</span></div></label>
         <label>Nur gleiche PLZ bzw. gleicher Ort<select data-k="vdb_plz" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label>
+        <label>Ähnliche Verkäufe stärker gewichten<select data-k="vdb_gew" class="pills"><option value="1">ja</option><option value="0">nein</option></select></label>
       </div>
+      <p class="hint" style="margin-top:8px">Gewichtung: Ein Verkauf zählt mehr, je näher Wohnfläche und Baujahr am Objekt liegen und je neuer er ist. Halbes Gewicht bei 20 % anderer Fläche, 20 Jahren Unterschied im Baujahr oder 2 Jahre altem Verkauf. Fehlt das Baujahr, zählt der Verkauf halb.</p>
       <p class="hint" id="vdbtrend" style="margin-top:8px"></p>
       <div class="actions" style="display:none"><button class="btn pri" id="vd_use">Passende übernehmen</button></div>
       <div style="overflow-x:auto;margin-top:10px"><table id="vdb"><thead><tr><th>Objekt</th><th>Art</th><th class="num">m²</th><th class="num">Kaufpreis</th><th class="num">€/m²</th><th>Verkauft</th><th>Bj.</th><th class="num">Abw.</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -595,7 +597,7 @@ const DEF={
   vglmeth:'mean',
   e_vw:'359', e_vg:'3', e_ih:'14', e_ihs:'106', e_maw:'2', e_mag:'4', e_lz:'3',
   s_nhk:'', s_idx:'1,89', s_reg:'1,0', s_aa:'4', s_swf:'1,0',
-  g_v:'85', g_e:'15', g_s:'0', vglab:'10', kal_on:'1', vdb_idx:'', vdb_fl:'30', vdb_jahre:'3', vdb_v:'3', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
+  g_v:'85', g_e:'15', g_s:'0', vglab:'10', kal_on:'1', vdb_idx:'', vdb_fl:'30', vdb_jahre:'3', vdb_gew:'1', vdb_v:'3', vdb_plz:'1', spanne:'5', vhs:'5', rund:'1000'
 };
 const STDW={etw:[85,15,0],efh:[70,0,30],zfh:[70,10,20],bung:[70,0,30],rh:[75,0,25],rmh:[75,0,25],mfh:[40,60,0],wgh:[25,75,0],gew:[20,80,0]};
 const GND={etw:80,efh:80,zfh:80,bung:80,rh:80,rmh:80,mfh:80,wgh:70,gew:50};
@@ -803,10 +805,8 @@ function calc(){
   let mref=null;try{mref=marktRef(S);}catch(e){}
   R.mref=mref;R.mrefUsed=false;
   if(!vals.length&&!(num(S.m_qm)>0)&&!has(S.vglman)&&auto&&auto.hits.length){
-    const q=auto.hits.map(h=>h.qm),srt=[...q].sort((a,b)=>a-b),mean=q.reduce((a,b)=>a+b,0)/q.length;
-    const med=srt.length%2?srt[(srt.length-1)/2]:(srt[srt.length/2-1]+srt[srt.length/2])/2;
-    vf=S.vglmeth==='median'?med:mean;vsrc='eigene Verkäufe';R.vdbAuto=true;R.vglN=q.length;
-    R.vglCv=Math.sqrt(q.reduce((a,b)=>a+(b-mean)**2,0)/q.length)/mean;}
+    const st=wStats(auto.hits);
+    vf=S.vglmeth==='median'?st.med:st.mean;vsrc='eigene Verkäufe';R.vdbAuto=true;R.vglN=auto.hits.length;R.vglCv=st.cv;}
   if(!vals.length&&num(S.m_qm)>0){vf=num(S.m_qm);vsrc=!STANDALONE&&isFinite(aq)&&Math.abs(Math.round(aq/10)*10-vf)<1?'Claude-Vergleich':'selbst eingetragen';
     if(vsrc==='selbst eingetragen'&&mref&&Math.abs(mref.qm-vf)<1){vsrc='Marktrecherche';R.mrefUsed=true;}}
   if(has(S.vglman)){vf=num(S.vglman);vsrc='manuell';}
@@ -904,7 +904,8 @@ function calc(){
   let autoTxt='';
   {const w=[isFinite(vw)?100:0,0,0];autoTxt=isFinite(vw)?'Der Marktwert ist im Vergleichswertverfahren ermittelt.':'';
    if(autoTxt&&R.vdbAuto){const n=R.vglN;autoTxt+=' Grundlage '+(n===1?'ist 1 Verkauf eines vergleichbaren Objekts':'sind '+n+' Verkäufe vergleichbarer Objekte')+' (gleiche Objektart, ähnliche Fläche, letzte '+fN(num(S.vdb_jahre)||3)+' Jahre), zeitlich auf den Stichtag angepasst'+
-     (auto&&auto.idx?' (Preisentwicklung '+(auto.man?'':'laut eigenen Verkaufsdaten ')+pct(auto.idx)+' pro Jahr)':'')+'.';}
+     (auto&&auto.idx?' (Preisentwicklung '+(auto.man?'':'laut eigenen Verkaufsdaten ')+pct(auto.idx)+' pro Jahr)':'')+'.'+
+     (auto&&auto.gew&&n>1?' Verkäufe mit ähnlicher Wohnfläche, ähnlichem Baujahr und jüngerem Verkaufsdatum sind stärker gewichtet.':'');}
    if(autoTxt&&R.mrefUsed)autoTxt+=' Grundlage ist der durchschnittliche Preis je m² für '+mref.was+' in '+ortName(mref.ort)+' laut immowelt-Preisatlas (Stand '+mref.stand+'). Er gilt für ein durchschnittliches Objekt im Ort.';
    setK('g_auto','1');setK('g_v',w[0]);setK('g_e',w[1]);setK('g_s',w[2]);S.g_v=String(w[0]);S.g_e=String(w[1]);S.g_s=String(w[2]);}
   // Ergebnis
@@ -942,11 +943,11 @@ function calc(){
         (kal?row('Marktkorrektur aus '+kal.n+' eigenen Verkäufen',(kal.f>0?'+':'')+fP(kal.f,1)):'')+
         row('Marktwert (gerundet)',fE(mwr),'tot')+
         row('Wertspanne',fE(lo)+' – '+fE(hi),'sub')+row('Empfohlener Angebotspreis',fE(ang),'sub')+'</div>';
-      if(R.vdbAuto){const H=auto.hits.slice().sort((a,b)=>a.r._mon-b.r._mon);
-        e.innerHTML+='<div class="mwl" style="margin-top:14px">Grundlage: '+(H.length===1?'1 eigener Verkauf':H.length+' eigene Verkäufe')+'</div><div class="calc" style="margin-top:4px">'+
-          H.slice(0,8).map(h=>row(esc(h.r.adr||h.r.plz||'Verkauf')+' · '+fN(num(h.r.wfl))+' m² · '+esc(String(h.r.dat||'').split('-').reverse().join('/')),fE(h.qm)+'/m²','sub')).join('')+
-          (H.length>8?row('… und '+(H.length-8)+' weitere','','sub'):'')+'</div>'+
-          '<p class="hint" style="margin-top:8px">'+(auto.wider?'In '+esc(auto.plz?'PLZ '+auto.plz:ortName(auto.ort))+' gab es keinen passenden Verkauf – Verkäufe aus der Umgebung verwendet. ':'')+'Preise auf heute angepasst: '+esc(trendTxt(auto,S))+'. <button class="btn sm" data-go="vdb">Verkäufe ansehen</button></p>';}
+      if(R.vdbAuto){const G=auto.gew&&auto.hits.length>1,H=auto.hits.slice().sort((a,b)=>G?b.w-a.w||a.r._mon-b.r._mon:a.r._mon-b.r._mon);
+        e.innerHTML+='<div class="mwl" style="margin-top:14px">Grundlage: '+(H.length===1?'1 eigener Verkauf':H.length+' eigene Verkäufe')+(G?' · Anteil am Ergebnis':'')+'</div><div class="calc" style="margin-top:4px">'+
+          H.slice(0,8).map(h=>row(esc(h.r.adr||h.r.plz||'Verkauf')+' · '+fN(num(h.r.wfl))+' m²'+(num(h.r.bj)>1800?' · Bj. '+esc(String(h.r.bj)):'')+' · '+esc(String(h.r.dat||'').split('-').reverse().join('/')),fE(h.qm)+'/m²'+(G?' · '+fN(h.p*100)+' %':''),'sub')).join('')+
+          (H.length>8?row('… und '+(H.length-8)+' weitere'+(G?' ('+fN(H.slice(8).reduce((a,h)=>a+h.p,0)*100)+' % zusammen)':''),'','sub'):'')+'</div>'+
+          '<p class="hint" style="margin-top:8px">'+(G?'Ähnliche Wohnfläche, ähnliches Baujahr und neuere Verkäufe zählen stärker. ':'')+(auto.wider?'In '+esc(auto.plz?'PLZ '+auto.plz:ortName(auto.ort))+' gab es keinen passenden Verkauf – Verkäufe aus der Umgebung verwendet. ':'')+'Preise auf heute angepasst: '+esc(trendTxt(auto,S))+'. <button class="btn sm" data-go="vdb">Verkäufe ansehen</button></p>';}
       if(mref){const d=vf/mref.qm-1,wo=esc(mref.was)+' in '+esc(ortName(mref.ort));
         e.innerHTML+=R.mrefUsed
           ?'<p class="hint" style="margin-top:10px">Der Preis je m² ist der Durchschnitt für '+wo+' laut immowelt (Stand '+esc(mref.stand)+'). Er gilt für ein durchschnittliches Objekt: bei guter Lage, Neubau oder sehr gutem Zustand eher höher, bei Sanierungsbedarf eher niedriger ansetzen.</p>'
@@ -1496,7 +1497,21 @@ function vdbMatch(S){
     .map(r=>({r,qm:num(r.kp)/num(r.wfl)*Math.pow(1+idx,Math.max(r._mon,0)/12)}));
   const strict=S.vdb_plz!=='0';let hits=pick(strict),wider=false;
   if(!hits.length&&strict&&(plz||ort)){hits=pick(false);wider=hits.length>0;}
-  return {total:all.length,hits,wider,plz,ort,idx,man,tr,grp,jahre:Math.max(maxJ,2)};}
+  const gew=S.vdb_gew!=='0';hits.forEach(h=>{h.w=gew?vdbWeight(h.r,S):1;});const sw=hits.reduce((a,h)=>a+h.w,0);hits.forEach(h=>{h.p=h.w/sw;});
+  return {total:all.length,hits,wider,plz,ort,idx,man,tr,grp,gew,jahre:Math.max(maxJ,2)};}
+// Gewicht eines Verkaufs (0–1): ähnliche Wohnfläche, ähnliches Baujahr und neuere Verkäufe zählen stärker.
+// Jeder Teil halbiert sich bei 20 % Flächenunterschied, 20 Jahren Baujahr-Unterschied bzw. 2 Jahren Alter; kein Verkauf fällt ganz heraus.
+function vdbWeight(r,S){const w=num(S.q_wfl),bj=num(S.q_bj),rw=num(r.wfl),rb=num(r.bj);
+  const fg=w>0&&rw>0?1/(1+(Math.abs(rw-w)/w/0.2)**2):1;
+  const fb=bj>1800&&rb>1800?1/(1+(Math.abs(rb-bj)/20)**2):bj>1800?0.5:1;
+  const fd=Math.pow(0.5,Math.max(r._mon||0,0)/24);
+  return fg*fb*fd;}
+// Gewichteter Mittelwert, Median und Streuung; bei gleichen Gewichten genau wie ungewichtet
+function wStats(H){const sw=H.reduce((a,h)=>a+h.w,0),mean=H.reduce((a,h)=>a+h.w*h.qm,0)/sw;
+  const o=[...H].sort((a,b)=>a.qm-b.qm);let c=0,med=o[o.length-1].qm;
+  for(let i=0;i<o.length;i++){c+=o[i].w;if(Math.abs(c-sw/2)<1e-9*sw&&i+1<o.length){med=(o[i].qm+o[i+1].qm)/2;break;}if(c>sw/2){med=o[i].qm;break;}}
+  const sd=Math.sqrt(H.reduce((a,h)=>a+h.w*(h.qm-mean)**2,0)/sw);
+  return {mean,med,cv:sd/mean,neff:sw*sw/H.reduce((a,h)=>a+h.w*h.w,0)};}
 // Preisentwicklung aus den eigenen Verkäufen (zeitliche Anpassung, ImmoWertV § 9/§ 18 sinngemäß):
 // Regression log(€/m²) ~ Zeit + Ort + Neubau + Größe + Baujahr (+ Haustyp) je Gruppe über die letzten Jahre.
 // So zählt nur die echte Marktbewegung (u. a. Wirkung der Bauzinsen), nicht ob zufällig mehr Neubau oder
@@ -1729,7 +1744,7 @@ const STEPS=[
  {t:'Objekt',h:'Welches Objekt bewertest du?',p:'Die Grunddaten. Mit * markierte Felder brauchst du für den Marktwert.',k:['q_adresse','q_art','q_wfl','q_nfl','q_bj','q_zimmer'],more:[],cards:['#grdcard']},
  {t:'Zustand',h:'Wie ist der Zustand?',p:'Tipp einfach an, was zutrifft. Details zu einzelnen Bauteilen sind optional.',k:['q_zustand','q_aus','q_mod','q_heizart','q_ea','q_ea_kwh'],more:['q_geschoss','q_dach','q_dachform','q_denkmal'],moreT:'Bauweise, Dach & Denkmalschutz',cards:['#modcard']},
  {t:'Lage & Extras',h:'Lage, Ausstattung & Besonderheiten',p:'Alles optional – je mehr du angibst, desto genauer wird der Vergleich.',k:['q_lage','q_laerm','q_stp_sit','q_stp','q_balk','q_balk_n','q_balkon','q_ext'],more:['q_verm','q_miete','q_reserve','q_lasten','q_extras'],moreT:'Vermietung, Rechte & Lasten, Sonstiges',cards:['#etwcard']},
- {t:'Marktwert',h:'Marktwert',p:STANDALONE?'Du musst nichts selbst rechnen. Die App sucht in euren eigenen Verkäufen passende Vergleichsobjekte und berechnet daraus den Marktwert. Zum Vergleich zeigt sie den Durchschnittspreis je m² im Ort aus der Marktrecherche. Kennst du einen besseren Preis je m² (z. B. aus dem Grundstücksmarktbericht), kannst du ihn auch selbst eintragen.':'Du musst nichts selbst rechnen. Claude ermittelt den Preis je m² automatisch, sobald du diesen Schritt öffnest. Mit dem Knopf kannst du ihn neu ermitteln lassen. Kennst du den Preis schon, kannst du ihn auch selbst eintragen.',k:[],more:[],cards:[]},
+ {t:'Marktwert',h:'Marktwert',p:STANDALONE?'Du musst nichts selbst rechnen. Die App sucht in euren eigenen Verkäufen passende Vergleichsobjekte und berechnet daraus den Marktwert. Verkäufe mit ähnlicher Größe, ähnlichem Baujahr und neuerem Datum zählen dabei stärker. Zum Vergleich zeigt sie den Durchschnittspreis je m² im Ort aus der Marktrecherche. Kennst du einen besseren Preis je m² (z. B. aus dem Grundstücksmarktbericht), kannst du ihn auch selbst eintragen.':'Du musst nichts selbst rechnen. Claude ermittelt den Preis je m² automatisch, sobald du diesen Schritt öffnest. Mit dem Knopf kannst du ihn neu ermitteln lassen. Kennst du den Preis schon, kannst du ihn auch selbst eintragen.',k:[],more:[],cards:[]},
  {t:'Bericht',h:'Bericht & Speichern',p:'Als PDF herunterladen, als Text kopieren oder die Bewertung speichern.',k:[],more:[],cards:[]}];
 let curStep=1;const visited=new Set([1]);
 function goStep(n,noScroll){visited.add(curStep);curStep=Math.min(Math.max(n,1),STEPS.length);

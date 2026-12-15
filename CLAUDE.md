@@ -48,6 +48,10 @@ Claude-Hinweise. Dort gilt:
   Unsichere Werte werden Richtung 0 gezogen (tau = 4 %/Jahr), Grenze ±10 %/Jahr, mindestens 12 Verkäufe über
   1½ Jahre, sonst keine Anpassung. Trägt der Makler einen Wert ein, gilt dieser. Gewerbe wird nicht angepasst.
   Alte Bewertungen mit dem früheren Standard 2 % werden über `migrate()` (`vdb_v` 3) auf automatisch gestellt.
+- **Gewichtung** (`vdb_gew`, Standard ja; `vdbWeight()`, `wStats()`): Jeder passende Verkauf bekommt ein Gewicht aus
+  Wohnfläche, Baujahr und Alter des Verkaufs; jeder Teil halbiert sich bei 20 % Flächenunterschied, 20 Jahren Baujahr-Unterschied
+  bzw. 2 Jahren Alter (fehlt das Baujahr beim Verkauf: halb). Mittelwert, Median und Streuung sind gewichtet; bei „nein“
+  rechnet die App genau wie vorher ungewichtet. Schritt 4 zeigt den Anteil jedes Verkaufs am Ergebnis, der Bericht einen Satz dazu.
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
 - **Marktrecherche** (`MARKT`, `marktRef()`): öffentliche Durchschnittspreise je m² (immowelt-Preisatlas) für Wohnungen
   und Häuser je Ort in der Region (PLZ 88…), mit Stand. Schritt 4 zeigt sie zum Vergleich neben dem Preis aus den eigenen
