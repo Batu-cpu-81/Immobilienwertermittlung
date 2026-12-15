@@ -1153,7 +1153,7 @@ function sync(k){
 }
 
 /* ---------- Claude-Schätzung ---------- */
-let sampleFn=null;
+let sampleFn=null;let kiAuto=false;
 function renderKi(){
   const box=$('#kiout');let d=null;try{d=JSON.parse(getK('ki_txt')||'null');}catch(e){}
   if(!d){box.innerHTML='';return;}
@@ -1698,13 +1698,14 @@ const STEPS=[
  {t:'Objekt',h:'Welches Objekt bewertest du?',p:'Die Grunddaten. Mit * markierte Felder brauchst du für den Marktwert.',k:['q_adresse','q_art','q_wfl','q_nfl','q_bj','q_zimmer'],more:[],cards:['#grdcard']},
  {t:'Zustand',h:'Wie ist der Zustand?',p:'Tipp einfach an, was zutrifft. Details zu einzelnen Bauteilen sind optional.',k:['q_zustand','q_aus','q_mod','q_heizart','q_ea','q_ea_kwh'],more:['q_geschoss','q_dach','q_dachform','q_denkmal'],moreT:'Bauweise, Dach & Denkmalschutz',cards:['#modcard']},
  {t:'Lage & Extras',h:'Lage, Ausstattung & Besonderheiten',p:'Alles optional – je mehr du angibst, desto genauer wird der Vergleich.',k:['q_lage','q_laerm','q_stp_sit','q_stp','q_balk','q_balk_n','q_balkon','q_ext'],more:['q_verm','q_miete','q_reserve','q_lasten','q_extras'],moreT:'Vermietung, Rechte & Lasten, Sonstiges',cards:['#etwcard']},
- {t:'Marktwert',h:'Marktwert',p:STANDALONE?'Du musst nichts selbst rechnen. Die App sucht in euren eigenen Verkäufen passende Vergleichsobjekte und berechnet daraus den Marktwert. Kennst du einen besseren Preis je m² (z. B. aus dem Grundstücksmarktbericht), kannst du ihn auch selbst eintragen.':'Du musst nichts selbst rechnen. Die App berechnet den Marktwert für dich – aus euren eigenen Verkäufen oder mit dem Preis je m², den Claude ermittelt. Kennst du den Preis schon, kannst du ihn auch selbst eintragen.',k:[],more:[],cards:[]},
+ {t:'Marktwert',h:'Marktwert',p:STANDALONE?'Du musst nichts selbst rechnen. Die App sucht in euren eigenen Verkäufen passende Vergleichsobjekte und berechnet daraus den Marktwert. Kennst du einen besseren Preis je m² (z. B. aus dem Grundstücksmarktbericht), kannst du ihn auch selbst eintragen.':'Du musst nichts selbst rechnen. Claude ermittelt den Preis je m² automatisch, sobald du diesen Schritt öffnest. Mit dem Knopf kannst du ihn neu ermitteln lassen. Kennst du den Preis schon, kannst du ihn auch selbst eintragen.',k:[],more:[],cards:[]},
  {t:'Bericht',h:'Bericht & Speichern',p:'Als PDF herunterladen, als Text kopieren oder die Bewertung speichern.',k:[],more:[],cards:[]}];
 let curStep=1;const visited=new Set([1]);
 function goStep(n,noScroll){visited.add(curStep);curStep=Math.min(Math.max(n,1),STEPS.length);
   $$('.step').forEach(x=>x.classList.toggle('on',+x.dataset.step===curStep));
   $$('.steps button').forEach(b=>b.classList.toggle('on',+b.dataset.n===curStep));stepMarks();
   if(curStep===5){const sv=$('#f-save');if(sv)renderSaves();}
+  if(curStep===4&&sampleFn&&!kiAuto&&!num(getK('m_qm'))&&!getK('ki_txt')&&getK('q_adresse')&&num(getK('q_wfl'))){kiAuto=true;runKi().finally(()=>{kiAuto=false;});}
   if(!noScroll)window.scrollTo({top:0,behavior:'smooth'});}
 function stepMarks(){const S=getState();
   const ok=[has(S.q_adresse)&&num(S.q_wfl)>0&&num(S.q_bj)>0, !!S.q_zustand&&!!S.q_aus, !!S.q_lage, num(S.m_qm)>0||(last&&isFinite(last.mwr)), false];
