@@ -52,12 +52,15 @@ Claude-Hinweise. Dort gilt:
   Wohnfläche, Baujahr und Alter des Verkaufs; jeder Teil halbiert sich bei 20 % Flächenunterschied, 20 Jahren Baujahr-Unterschied
   bzw. 2 Jahren Alter (fehlt das Baujahr beim Verkauf: halb). Mittelwert, Median und Streuung sind gewichtet; bei „nein“
   rechnet die App genau wie vorher ungewichtet. Schritt 4 zeigt den Anteil jedes Verkaufs am Ergebnis, der Bericht einen Satz dazu.
-- Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
-- **Marktrecherche** (`MARKT`, `marktRef()`): öffentliche Durchschnittspreise je m² (immowelt-Preisatlas) für Wohnungen
-  und Häuser je Ort in der Region (PLZ 88…), mit Stand. Schritt 4 zeigt sie zum Vergleich neben dem Preis aus den eigenen
-  Verkäufen (Abweichung in %, Hinweis ab 20 %). Gibt es keinen Treffer, bietet ein Knopf an, den Wert in `m_qm` zu übernehmen;
-  er wird nie automatisch verwendet. Quelle heißt dann „Marktrecherche“, im Bericht steht der Satz mit Ort und Stand.
-  Nur öffentliche Marktzahlen, keine eigenen Verkaufsdaten. Werte ab und zu aktualisieren.
+- Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen plus Marktrecherche > nur Marktrecherche.
+- **Marktrecherche** (`MARKT`, `MQ`, `MSTAND`, `marktRef()`, Einstellung `vdb_mr`, Standard ja): öffentliche Durchschnittspreise
+  je m² für Wohnungen und Häuser je Ort in der Region (PLZ 88…) aus immowelt, ImmoScout24 und Engel & Völkers; Wert für den Ort =
+  Mittel der Quellen. Bei Neubau (Baujahr ab heute − 2) Zuschlag `MNEU` (Wohnung +45 %, Haus +35 %). Ab 8 eigenen Verkäufen in Orten
+  mit Recherche wird das Niveau an den echten Kaufpreisen abgeglichen (`marktKal()`: Median Kaufpreis/Recherche, höchstens ±15 %,
+  läuft nur im Browser). Die Recherche zählt in `calc()` wie ein weiterer Verkauf mit Gewicht `MARKT_K` = 0,5 neben den gewichteten
+  eigenen Verkäufen; ohne passende eigene Verkäufe ist sie allein die Grundlage (Hinweis in der Seitenleiste). Schritt 4 zeigt Quellen,
+  Zuschlag, Abgleich, Anteil und „Eure Verkäufe allein“; der Bericht nennt Quellen und Anteil. Bei „nein“ nur Vergleich plus Knopf
+  „Diesen Preis je m² übernehmen“. Nur öffentliche Marktzahlen ins Repository, keine eigenen Verkaufsdaten. Werte ab und zu aktualisieren.
 - PDF per Blob-Download (`savePdf()`).
 - Eigene Verkäufe in `localStorage` mit Export/Import (`localDb()`).
 - `askPaste()`/`runKi()` bleiben im Code, die Knöpfe (`.kib`) sind in dieser Version ausgeblendet.
