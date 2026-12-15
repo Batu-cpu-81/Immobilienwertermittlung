@@ -55,7 +55,9 @@ Claude-Hinweise. Dort gilt:
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen plus Marktrecherche > nur Marktrecherche.
 - **Marktrecherche** (`MARKT`, `MQ`, `MSTAND`, `marktRef()`, Einstellung `vdb_mr`, Standard ja): öffentliche Durchschnittspreise
   je m² für Wohnungen und Häuser je Ort in der Region (PLZ 88…) aus immowelt, ImmoScout24 und Engel & Völkers; Wert für den Ort =
-  Mittel der Quellen. Bei Neubau (Baujahr ab heute − 2) Zuschlag `MNEU` (Wohnung +45 %, Haus +35 %). Ab 8 eigenen Verkäufen in Orten
+  Mittel der Quellen. Steht der Ort nicht in der Liste (oder fehlt er), gilt der Durchschnitt Landkreis Ravensburg (`_kreis`),
+  so rechnet die App immer selbst. Mehrfamilien- und Wohn-/Geschäftshäuser: Wohnungspreis × `MMFH` (0,8), grober Richtwert.
+  Nur Gewerbe hat keine Recherche. Bei Neubau (Baujahr ab heute − 2) Zuschlag `MNEU` (Wohnung +45 %, Haus/MFH +35 %). Ab 8 eigenen Verkäufen in Orten
   mit Recherche wird das Niveau an den echten Kaufpreisen abgeglichen (`marktKal()`: Median Kaufpreis/Recherche, höchstens ±15 %,
   läuft nur im Browser). Die Recherche zählt in `calc()` wie ein weiterer Verkauf mit Gewicht `MARKT_K` = 0,5 neben den gewichteten
   eigenen Verkäufen; ohne passende eigene Verkäufe ist sie allein die Grundlage (Hinweis in der Seitenleiste). Schritt 4 zeigt Quellen,
