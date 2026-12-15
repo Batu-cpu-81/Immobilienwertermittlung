@@ -49,6 +49,11 @@ Claude-Hinweise. Dort gilt:
   1½ Jahre, sonst keine Anpassung. Trägt der Makler einen Wert ein, gilt dieser. Gewerbe wird nicht angepasst.
   Alte Bewertungen mit dem früheren Standard 2 % werden über `migrate()` (`vdb_v` 3) auf automatisch gestellt.
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen.
+- **Marktrecherche** (`MARKT`, `marktRef()`): öffentliche Durchschnittspreise je m² (immowelt-Preisatlas) für Wohnungen
+  und Häuser je Ort in der Region (PLZ 88…), mit Stand. Schritt 4 zeigt sie zum Vergleich neben dem Preis aus den eigenen
+  Verkäufen (Abweichung in %, Hinweis ab 20 %). Gibt es keinen Treffer, bietet ein Knopf an, den Wert in `m_qm` zu übernehmen;
+  er wird nie automatisch verwendet. Quelle heißt dann „Marktrecherche“, im Bericht steht der Satz mit Ort und Stand.
+  Nur öffentliche Marktzahlen, keine eigenen Verkaufsdaten. Werte ab und zu aktualisieren.
 - PDF per Blob-Download (`savePdf()`).
 - Eigene Verkäufe in `localStorage` mit Export/Import (`localDb()`).
 - `askPaste()`/`runKi()` bleiben im Code, die Knöpfe (`.kib`) sind in dieser Version ausgeblendet.
