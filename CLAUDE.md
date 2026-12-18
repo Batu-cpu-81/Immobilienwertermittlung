@@ -21,7 +21,10 @@ Live: https://batu-cpu-81.github.io/Immobilienwertermittlung/ (GitHub Pages, Bra
 - 5 Schritte: **Objekt, Zustand, Lage & Extras, Marktwert, Bericht** (Array `STEPS`, aufgebaut in `buildWizard()`).
 - Auswahlfelder als Tasten: `<select class="pills">` (Tasten erzeugt `initPills()`).
   Mehrfachauswahl über `.chkgrp` (`initChk()`), der Wert steht kommagetrennt im zugehörigen Feld.
-- Schritt 4 zeigt nur: Preis je m², das Ergebnis mit Rechenweg (`#s4res`) und die verwendeten Verkäufe.
+- Schritt 4 zeigt nur: das Ergebnis mit Rechenweg (`#s4res`), die verwendeten Verkäufe und die Recherche.
+  Der Makler muss **keinen** Preis je m² eintragen: Die Felder `m_qm` und `m_stpw` liegen eingeklappt in
+  `<details id="s4own">` „Preis je m² selbst festlegen (nur wenn nötig)“; ist `m_qm` gefüllt, klappt es auf und `#s4res`
+  zeigt „Eigener Preis je m² aktiv“ mit Knopf zum Löschen (`data-clr-mqm`).
   Der alte Bereich „Rechenwege & Feinjustierung“ (`#f-detail`) ist ausgeblendet, seine Felder bleiben
   im Dokument, weil `calc()` sie nutzt. Die Tabelle „Vergleichsobjekte“, `vglman` und `vglbog` zählen
   nicht mehr. Standardwerte: Wertspanne ±5 %, Verhandlungsspielraum 5 %, Rundung 1.000 €.
@@ -33,7 +36,24 @@ Live: https://batu-cpu-81.github.io/Immobilienwertermittlung/ (GitHub Pages, Bra
 
 Die gleiche Datei läuft auch als Artifact auf claude.ai. Dort gibt es
 `window.claude.use('sample' | 'downloads' | 'db')`. Diese Stellen **nicht entfernen**.
-Auf claude.ai bleibt der Knopf „Marktwert mit Claude ermitteln“ als Zusatz erhalten.
+Auf claude.ai bleibt der Knopf „Marktwert mit Claude ermitteln“ als Zusatz erhalten (nach einer Recherche heißt er
+„Recherche mit Claude neu starten“, `kiLabel()`).
+
+**Recherche zum Objekt auf claude.ai** (`runKi()`, Artifact-Freigabe `sample:{webSearch:true}`):
+1. Internet-Recherche (`kiWebPrompt()`, `webSearch:true`, nur wenn `sample.limits().webSearch`): aktuelle Angebote
+   vergleichbarer Objekte und Preisatlanten, Angebotspreise auf Kaufpreise umgerechnet → Referenzobjekt mit `basis_qm`,
+   Bodenrichtwert, Stellplatzwert, Quellen. In diese Anfrage **nur** Lage ohne Hausnummer (`adrOhneNr()`) und allgemeine
+   Merkmale (`kiWebObj()`), **keine** Miete, Kaufpreise, Freitexte oder Namen – Suchbegriffe können an Suchanbieter gehen.
+2. Anpassung an das Objekt (`kiPrompt(rech)`, ohne Websuche, alle Angaben): 3 Durchläufe, der mittlere zählt;
+   `basis_qm` und Referenzobjekt werden aus der Recherche übernommen. Ohne Websuche wie früher aus Marktkenntnis.
+- Ergebnis in `ki_txt` (`web`, `recherche`, `quellen`, `fp`, `fpR`, `datum`). Claude trägt **kein** `m_qm` mehr ein:
+  `kiRef()` liefert den Wert, `calc()` verrechnet ihn wie einen weiteren Verkauf mit Gewicht `MARKT_KI_K` = 1 neben den
+  eigenen Verkäufen; er ersetzt dort die allgemeinen Durchschnittspreise (`marktRef()`, als Vergleich weiter angezeigt).
+  Alte Bewertungen, deren `m_qm` gleich Claudes Wert ist, werden über `migrate()` (`vdb_v` 4) geleert.
+- Quellen: nur echte Fundstellen der Websuche (`kiQuellen()`), nur https-Links, Text immer escapen.
+- Beim Öffnen von Schritt 4 (`kiAutoRun()`): keine Recherche → starten; Objektangaben geändert (`kiFp()` über alle
+  `q_`/`b_`-Felder) → neu rechnen; bei gleichen Grunddaten (`fpR`) wird die Internet-Recherche bis 30 Tage weiterverwendet.
+- PDF/Bericht: „aktuelle Marktrecherche zu diesem Objekt … Quellen u. a. …“, **nie** „Claude“.
 
 Die GitHub-Version (`STANDALONE === true`) zeigt **kein Claude**: keine Claude-Knöpfe, keine
 Claude-Hinweise. Dort gilt:
@@ -53,6 +73,7 @@ Claude-Hinweise. Dort gilt:
   bzw. 2 Jahren Alter (fehlt das Baujahr beim Verkauf: halb). Mittelwert, Median und Streuung sind gewichtet; bei „nein“
   rechnet die App genau wie vorher ungewichtet. Schritt 4 zeigt den Anteil jedes Verkaufs am Ergebnis, der Bericht einen Satz dazu.
 - Rangfolge für den Vergleichsfaktor: Feld „Preis je m²“ (`m_qm`) > automatisch aus eigenen Verkäufen plus Marktrecherche > nur Marktrecherche.
+  Auf claude.ai ist „Marktrecherche“ die Recherche zu genau diesem Objekt (`kiRef()`), sonst die Tabelle `MARKT`.
 - **Marktrecherche** (`MARKT`, `MQ`, `MSTAND`, `marktRef()`, Einstellung `vdb_mr`, Standard ja): öffentliche Durchschnittspreise
   je m² für Wohnungen und Häuser je Ort in der Region (PLZ 88…) aus immowelt, ImmoScout24 und Engel & Völkers; Wert für den Ort =
   Mittel der Quellen. Steht der Ort nicht in der Liste (oder fehlt er), gilt der Durchschnitt Landkreis Ravensburg (`_kreis`),
