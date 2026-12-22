@@ -245,11 +245,14 @@ aside .card{padding:18px}
     <h3>Unterlagen & Kosten</h3>
     <div class="grid">
       <label>Hausgeld<div class="unit"><input data-k="q_hausgeld" inputmode="decimal"><span>€/Mon.</span></div></label>
-      <label>Erhaltungsrücklage gesamt<div class="unit"><input data-k="q_rl_ges" inputmode="decimal"><span>€</span></div></label>
-      <label>davon Anteil Wohnung<div class="unit"><input data-k="q_rl_ant" inputmode="decimal"><span>€</span></div></label>
+      <label>Miteigentumsanteil (MEA)<div class="unit"><input data-k="q_mea" inputmode="decimal" placeholder="z. B. 85"><span id="meaU">/1.000</span></div></label>
+      <label>MEA bezogen auf<select data-k="q_mea_n" class="pills"><option value="1000">1.000</option><option value="10000">10.000</option><option value="100000">100.000</option></select></label>
+      <label>Erhaltungsrücklage gesamt <small>(Stand laut Vermögensbericht)</small><div class="unit"><input data-k="q_rl_ges" inputmode="decimal"><span>€</span></div></label>
+      <label>davon Anteil Wohnung <small>(leer = aus MEA berechnet)</small><div class="unit"><input data-k="q_rl_ant" inputmode="decimal"><span>€</span></div></label>
       <label>Gewährleistung Bauträger bis<input data-k="q_gew" type="date"></label>
       <label>Bekannte Mängel<select data-k="q_maengel" class="pills"><option value="">k. A.</option><option value="keine">keine</option><option value="gering">geringfügig</option><option value="erheblich">erheblich</option></select></label>
     </div>
+    <div class="calc" id="c-rl"></div>
     <h3>Plausibilitätsanker</h3>
     <div class="grid">
       <label>Ursprünglicher Kaufpreis <small>(z. B. Bauträger)</small><div class="unit"><input data-k="q_erstpreis" inputmode="decimal"><span>€</span></div></label>
@@ -597,7 +600,7 @@ const STORE='immo_wertermittlung_v1';
 const STANDALONE=!(window.claude&&window.claude.use);
 var KAL=null;
 const DEF={
-  q_art:'etw', q_brw_quelle:'ki', g_auto:'1', q_mod:'keine', q_zustand:'normal', q_aus:'3', q_lage:'mittel', m_lz:'2,5', m_swf:'1,0', q_gr_pct:'30', q_geschoss:'kg_eg', q_dach:'aus',
+  q_art:'etw', q_mea_n:'1000', q_brw_quelle:'ki', g_auto:'1', q_mod:'keine', q_zustand:'normal', q_aus:'3', q_lage:'mittel', m_lz:'2,5', m_swf:'1,0', q_gr_pct:'30', q_geschoss:'kg_eg', q_dach:'aus',
   objektart:'etw', zustand:'normal', gnd:'80', stichtag:new Date().toISOString().slice(0,10),
   vglmeth:'mean',
   e_vw:'359', e_vg:'3', e_ih:'14', e_ihs:'106', e_maw:'2', e_mag:'4', e_lz:'3',
@@ -1059,7 +1062,9 @@ function calc(){
   if(isFinite(vw)&&R.mrOnly) sw2.push(R.kref?'Nur Marktrecherche zu diesem Objekt, keine passenden eigenen Verkäufe – Ergebnis mit echten Vergleichsobjekten prüfen.':'Nur Marktrecherche (Durchschnitt '+(R.mref&&R.mref.fb?'im Landkreis':'im Ort')+'), keine passenden eigenen Verkäufe – Lage, Baujahr und Zustand prüfen.');
   else if(isFinite(vw)&&R.vglN<3&&!has(S.vglman)) sw2.push('Weniger als 3 Vergleichsobjekte – Aussagekraft begrenzt.');
   if(S.g_auto!=='0'){plaus.forEach(p=>{if(p.includes('prüfen'))sw2.push(p);});}
-  if(S.q_art==='etw'&&num(S.q_rl_ant)>0&&num(S.q_wfl)>0&&num(S.q_rl_ant)/num(S.q_wfl)<10&&num(S.q_bj)&&(new Date().getFullYear()-num(S.q_bj))>15) sw2.push('Erhaltungsrücklage mit '+fE(num(S.q_rl_ant)/num(S.q_wfl),0)+'/m² eher niedrig für das Gebäudealter – Sonderumlagen möglich.');
+  const RA=rlAnteil(S);
+  {const mu=$('#meaU');if(mu)mu.textContent='/'+fN(num(S.q_mea_n)||1000);const cr=$('#c-rl');if(cr)cr.innerHTML=S.q_art==='etw'&&RA?row('Anteil Wohnung an der Rücklage'+(RA.calc?' (Rücklage gesamt × MEA)':''),fE(RA.v))+(num(S.q_wfl)>0?row('je m² Wohnfläche',fE(RA.v/num(S.q_wfl))+'/m²'+(RA.v/num(S.q_wfl)<10?' – eher niedrig':''),'tot'):''):(S.q_art==='etw'&&num(S.q_rl_ges)&&!num(S.q_mea)?row('Für den Anteil der Wohnung den MEA eintragen','','sub'):'');}
+  if(S.q_art==='etw'&&RA&&num(S.q_wfl)>0&&RA.v/num(S.q_wfl)<10&&num(S.q_bj)&&(new Date().getFullYear()-num(S.q_bj))>15) sw2.push('Erhaltungsrücklage mit '+fE(RA.v/num(S.q_wfl),0)+'/m² eher niedrig für das Gebäudealter – Sonderumlagen möglich.');
   $('#s-warn').innerHTML=sw2.join('<br><br>');
   last=R; renderReport();if(!STANDALONE)kiLabel();
   try{localStorage.setItem(STORE+'_draft3',JSON.stringify(getState()));}catch(e){}
@@ -1081,6 +1086,8 @@ function extraInfo(S){const L=[];
   if(S.q_art!=='etw'&&S.q_erschl) L.push(['Erschließung & Abwasserbeiträge',S.q_erschl==='ja'?'bezahlt':'noch offen']);
   if(has(S.q_ext)) L.push(['Extras',S.q_ext]);
   return L;}
+function rlAnteil(S){const a=num(S.q_rl_ant);if(a>0)return {v:a,calc:false};
+  const g=num(S.q_rl_ges),m=num(S.q_mea),n=num(S.q_mea_n)||1000;if(g>0&&m>0&&m<n)return {v:g*m/n,calc:true};return null;}
 function etwInfo(S,R){
   const L=[];
   if(S.q_art!=='etw') return L;
@@ -1091,7 +1098,8 @@ function etwInfo(S,R){
   if(S.q_stp_sit) L.push(['Stellplatz',SP[S.q_stp_sit]+(num(S.q_stp)?' ('+fN(num(S.q_stp))+')':'')]);
   if(S.q_te) L.push(['Teilungserklärung',S.q_te==='ja'?'geprüft':'liegt (noch) nicht vor']);
   if(num(S.q_hausgeld)) L.push(['Hausgeld',fE(num(S.q_hausgeld))+' / Monat']);
-  if(num(S.q_rl_ges)||num(S.q_rl_ant)) L.push(['Erhaltungsrücklage',[num(S.q_rl_ges)?'gesamt '+fE(num(S.q_rl_ges)):'',num(S.q_rl_ant)?'Anteil '+fE(num(S.q_rl_ant)):''].filter(Boolean).join(', ')]);
+  if(num(S.q_mea)) L.push(['Miteigentumsanteil',fN(num(S.q_mea),2)+' / '+fN(num(S.q_mea_n)||1000)]);
+  {const ra=rlAnteil(S);if(num(S.q_rl_ges)||ra) L.push(['Erhaltungsrücklage',[num(S.q_rl_ges)?'gesamt '+fE(num(S.q_rl_ges)):'',ra?'Anteil Wohnung '+fE(ra.v)+(ra.calc?' (nach MEA)':'')+(num(S.q_wfl)>0?' = '+fE(ra.v/num(S.q_wfl))+'/m² Wohnfläche':''):''].filter(Boolean).join(', ')]);}
   if(has(S.q_gew)) L.push(['Gewährleistung Bauträger bis',new Date(S.q_gew).toLocaleDateString('de-DE')]);
   if(S.q_maengel) L.push(['Bekannte Mängel',{keine:'keine bekannt',gering:'geringfügig',erheblich:'erheblich'}[S.q_maengel]]);
   if(R.erst) L.push(['Ursprünglicher Kaufpreis'+(R.erst.j?' '+R.erst.j:''),fE(R.erst.p)+' (Marktwert '+(R.erst.d>0?'+':'')+fP(R.erst.d,1)+')']);

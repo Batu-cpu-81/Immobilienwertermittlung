@@ -117,6 +117,12 @@ Claude-Hinweise. Dort gilt:
 - **Claude auf claude.ai:** `runKi()` fragt 3-mal parallel, nimmt den mittleren Durchlauf (Median nach €/m²) und speichert
   die Spanne in `ki_txt.laeufe`; über 8 % Abweichung erscheint ein Warnhinweis.
 
+## Eigentumswohnung: MEA und Erhaltungsrücklage
+
+- Feld `q_mea` (Miteigentumsanteil) mit Bezug `q_mea_n` (1.000 / 10.000 / 100.000, Standard 1.000) unter „Unterlagen & Kosten“.
+- `rlAnteil(S)`: Anteil der Wohnung an der Rücklage = `q_rl_ant`, sonst `q_rl_ges` × MEA / Bezug. `#c-rl` zeigt Anteil und €/m²
+  Wohnfläche; unter 10 €/m² bei Gebäuden älter als 15 Jahre Hinweis in der Seitenleiste. Bericht/PDF über `etwInfo()`.
+
 ## PDF-Bericht
 
 - Wird mit eigenem JS erzeugt (`buildPdf()`, Inhalt aus `reportModel()`), ohne Bibliothek.
